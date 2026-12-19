@@ -17,18 +17,12 @@ from news.storage import ensure_tables, upsert_documents
 def storage():
     import duckdb
 
-    from personal_quant import config, db
+    from personal_quant import db
 
-    if not config.DUCKDB_PATH.exists():
-        pytest.skip("no canonical DB")
-    try:
+    with duckdb.connect(":memory:") as conn, pytest.MonkeyPatch.context() as patch:
+        patch.setattr(db, "connect", lambda read_only=False: conn)
         ensure_tables()
-        db.connect().execute("SELECT 1 FROM news_documents").fetchone()
-    except duckdb.IOException:
-        pytest.skip("DuckDB locked by the backfill — rerun the suite after")
-    yield
-    db.connect().execute("DELETE FROM news_documents "
-                         "WHERE document_id LIKE 'test-%'")
+        yield
 
 
 def make_doc(seed="a"):

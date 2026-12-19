@@ -83,7 +83,8 @@ def read_feature_cache(date) -> Optional[pd.DataFrame]:
     want = pd.Timestamp(date).strftime("%Y-%m-%d")
     sub = pd.read_parquet(p)
     key = _date_col_key(sub)
-    stored = str(sub[key].iloc[0]) if key is not None and len(sub) else None
+    stored = (str(sub[key].iloc[0]) if key is not None and len(sub)
+              and sub[key].nunique(dropna=False) == 1 else None)
     if stored != want:
         print(f"[features] WARNING 缓存日期不匹配：请求 {want}，"
               f"{p.name} 内记录的是 {stored!r} —— 视为未命中并重算"
@@ -410,7 +411,7 @@ def build_training_data(
         m = m.dropna(subset=["label"])
         if date_universes:
             univ = date_universes.get(d)
-            if univ:
+            if univ is not None:
                 m = m[m.index.isin(univ)]
         m["date"] = d
         frames.append(m)

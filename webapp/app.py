@@ -411,6 +411,41 @@ def trade_plan(rebuild: int = 0) -> str:
         services.trade_plan_view(rebuild=bool(rebuild)))
 
 
+def _check_local_form(request):
+    origin = request.headers.get("origin")
+    if origin and origin != str(request.base_url).rstrip("/"):
+        raise HTTPException(403, "只接受本地同源表单")
+
+
+@app.post("/quant/trade-plan/account", response_class=HTMLResponse)
+def confirm_plan(request: Request, day: str = Form(...), cash: float = Form(...),
+                 holdings: str = Form(""), excludes: str = Form(""),
+                 refresh_media: bool = Form(False)):
+    _check_local_form(request)
+    try:
+        services.confirm_plan(day, cash, holdings, excludes, refresh_media=refresh_media)
+    except (KeyError, ValueError, OSError) as exc:
+        return pages.trade_plan_page(services.trade_plan_view(), f"未生成计划 · {exc}")
+    return RedirectResponse("/quant/trade-plan", status_code=303)
+
+
+@app.post("/quant/trade-plan/check", response_class=HTMLResponse)
+def review_quote(request: Request, symbol: str = Form(...), name: str = Form(...),
+                 stamp: str = Form(...), opening: float = Form(...), price: float = Form(...),
+                 lower: float = Form(...), upper: float = Form(...), prev_close: float = Form(...),
+                 volume: float = Form(...), trading: bool = Form(False),
+                 confirmed: bool = Form(False), note: str = Form("")):
+    _check_local_form(request)
+    quote = dict(name=name, time=stamp, open=opening, price=price, lower=lower,
+                 upper=upper, prev_close=prev_close, volume=volume, suspended=not trading)
+    try:
+        result = services.review_quote(symbol, quote, confirmed, note)
+        message = f"{symbol} · {result['action']} · {result['reason']} · 数量上限 {result['quantity']} 股。已记录复核，未提交委托。"
+    except (KeyError, ValueError, OSError) as exc:
+        message = f"复核失败 · {exc}"
+    return pages.trade_plan_page(services.trade_plan_view(), message)
+
+
 @app.get("/quant/paper-live", response_class=HTMLResponse)
 def paper_live() -> str:
     return pages.paper_live_page(services.paper_live_view())

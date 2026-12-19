@@ -49,6 +49,12 @@ def test_canonical_files_are_not_modified_by_the_overlay():
     if not CANONICAL.exists():
         pytest.skip("canonical 目录不存在")
     ov = pd.read_parquet(OVERLAY, columns=["trade_date"])["trade_date"]
+    if ov.empty:
+        # Reconciliation writes a zero-row parquet. Its max is NaT, not a
+        # future session. Verify that retirement also cleared the calendar.
+        from personal_quant.providers.qlib_baseline import overlay_dates
+        assert overlay_dates() == []
+        return
     assert _canonical_max() < pd.Timestamp(ov.max()), (
         "canonical 文件里出现了 overlay 的日子 —— 说明 overlay 改写过了"
         "上游数据，这就不是 overlay 了")
@@ -81,6 +87,10 @@ def test_calendar_exposes_overlay_sessions():
     ov = pd.read_parquet(OVERLAY, columns=["trade_date"])["trade_date"]
     newest = pd.Timestamp(ov.max())
     cal = freshness.trading_calendar()
+    if ov.empty:
+        assert len(cal) and not cal.hasnans
+        assert _canonical_max() == freshness.last_trading_day(_canonical_max())
+        return
     assert newest in set(cal)
     assert freshness.last_trading_day(pd.Timestamp(newest)) == newest
 
@@ -97,6 +107,8 @@ def test_overlay_cannot_leak_into_a_window_that_ends_before_it():
 
     newest = pd.Timestamp(
         pd.read_parquet(OVERLAY, columns=["trade_date"])["trade_date"].max())
+    if pd.isna(newest):
+        newest = _canonical_max()
     df = read_daily_bars(pd.Timestamp("2026-01-01"),
                          newest - pd.Timedelta(days=3))
     assert (df["trade_date"] < newest).all()
@@ -110,7 +122,13 @@ def test_overlay_replaces_canonical_on_a_collision():
     from personal_quant.providers.qlib_baseline import read_daily_bars
 
     ov = pd.read_parquet(OVERLAY)
-    d = pd.Timestamp(ov["trade_date"].max())
+    if ov.empty:
+        d = _canonical_max()
+        ov = pd.read_parquet(CANONICAL, columns=["symbol", "trade_date", "close"],
+                             filters=[("trade_date", "=", d.to_pydatetime())])
+    else:
+        d = pd.Timestamp(ov["trade_date"].max())
+        ov = ov[ov.trade_date == d]
     df = read_daily_bars(d, d, columns=["symbol", "trade_date", "close"])
     assert len(df) == len(ov)
     a = df.set_index("symbol")["close"].sort_index()
@@ -221,3 +239,22 @@ def test_signal_gate_rejects_a_date_that_is_not_the_latest_bar():
     assert "不是最新行情日" in str(e.value)
     # 显式指定（回填/复现历史）则放行
     signals.assert_signal_date_is_backed(older, explicit=True)
+
+def test_overlay_calendar_and_reader_on_synthetic_collision(tmp_path, monkeypatch):
+    """Exercise the nonempty branch even just after live reconciliation."""
+    from personal_quant.providers import qlib_baseline as provider
+    from pipeline import freshness
+
+    daily, ov_dir = _fake_tree(tmp_path, ["2026-10-08", "2026-10-09"],
+                               ["2026-10-09", "2026-10-12"])
+    pd.DataFrame({"trade_date": pd.to_datetime(["2026-10-09", "2026-10-12"])}).to_parquet(
+        ov_dir / "calendar_extra.parquet")
+    monkeypatch.setattr(provider, "OVERLAY_BARS", ov_dir / "daily_overlay.parquet")
+    monkeypatch.setattr(freshness, "PARQUET", tmp_path)
+    assert pd.Timestamp("2026-10-12") in freshness._overlay_sessions()
+    cols = ["symbol", "trade_date", "close"]
+    before = provider.read_daily_bars(end_time="2026-10-08", columns=cols, directory=daily)
+    assert before.close.tolist() == [100.]
+    combined = provider.read_daily_bars(columns=cols, directory=daily).sort_values("trade_date")
+    assert combined.close.tolist() == [100., 999., 999.]
+    assert pd.read_parquet(daily).close.tolist() == [100., 100.]

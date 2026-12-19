@@ -13,8 +13,7 @@ and the portfolio snapshot to
 
     data/quant/portfolio_state.json        (freshness stamp)
 
-The computation reuses the FROZEN production model (strategy_v2 = S3) —
-this module never trains anything.
+The default model is production_clean_v2. Training is a separate operation.
 """
 
 from __future__ import annotations
@@ -46,7 +45,7 @@ NEWS_PACK = NEWS_PACKS["v1"]        # 向后兼容的别名
 #: 策略注册表。切换生产策略 = 改 PRODUCTION_STRATEGY 这一行，
 #: 不要散落着改模型路径。
 #:
-#:   production_clean_v1 = **当前生产**。Alpha158 only，无自定义特征、
+#:   production_clean_v1 = 历史前瞻实验。Alpha158 only，无自定义特征、
 #:                         **不使用任何新闻因子**（PHASE 7 选定）
 #:   S3_v1               = 旧生产基线。新闻特征选自带残缺的语料，
 #:                         标记 CONTAMINATED，仅作历史参照
@@ -56,6 +55,12 @@ NEWS_PACK = NEWS_PACKS["v1"]        # 向后兼容的别名
 #: 显式给列表 = 以它为准。生产策略必须显式写死，不能靠推导 ——
 #: 推导链一旦改动，生产特征集会跟着悄悄变。
 STRATEGIES = {
+    "production_clean_v2": {
+        "model": "experiments/clean/clean_A_purged/model.txt",
+        "custom_features": [], "news_version": "v1",
+        "feature_version": "alpha158", "uses_news": False,
+        "features_label": "Alpha158 · 训练和验证段均剔除未到期标签",
+    },
     "production_clean_v1": {
         "model": "experiments/clean/clean_A/model.txt",
         "custom_features": [],
@@ -83,7 +88,7 @@ STRATEGIES = {
 }
 
 #: 生产默认策略（PHASE 7 §十二/§二十三）。
-PRODUCTION_STRATEGY = "production_clean_v1"
+PRODUCTION_STRATEGY = "production_clean_v2"
 
 
 def strategy_spec(name: Optional[str] = None) -> dict:
@@ -93,6 +98,13 @@ def strategy_spec(name: Optional[str] = None) -> dict:
     spec = dict(STRATEGIES[name])
     spec["name"] = name
     spec["model_path"] = PROJECT_ROOT / spec["model"]
+    if name == "production_clean_v2":
+        from hashlib import sha256
+        manifest = json.loads(spec["model_path"].with_name("manifest.json").read_text("utf-8"))
+        if (manifest.get("label_window_checked") is not True or
+                sha256(spec["model_path"].read_bytes()).hexdigest() != manifest["model_sha256"]):
+            raise ValueError("模型文件与训练记录不符，暂停评分")
+        spec["model_sha256"] = manifest["model_sha256"]
     return spec
 
 
@@ -147,7 +159,7 @@ def _symbol_names() -> pd.Series:
 def compute_signals(signal_date: str, top_k: int = 20,
                     universe_config: Optional[dict] = None,
                     strategy: Optional[str] = None) -> pd.DataFrame:
-    """S3 predictions for every universe symbol at `signal_date`.
+    """Strategy predictions for every universe symbol at `signal_date`.
 
     Columns: symbol, prediction, raw_rank, name.
     Strictly PIT: features/labels/factors only use data <= signal_date
@@ -169,6 +181,8 @@ def compute_signals(signal_date: str, top_k: int = 20,
                          .read_text(encoding="utf-8"))
     if universe_config:
         cfg.update(universe_config)
+    from personal_quant.strategy.windows import validate_windows
+    validate_windows(cfg)
     cfg["universe"]["st_filter"]["enabled"] = True     # live view only
     d = pd.Timestamp(signal_date)
 
@@ -213,7 +227,7 @@ def compute_signals(signal_date: str, top_k: int = 20,
             f"策略 {_spec['name']} 的模型不存在：{_spec['model']}")
     model = AlphaModel.load(_spec["model_path"], dict(cfg["model"]["params"]),
                             seed=cfg["model"]["seed"])
-    m = f.dropna(how="all")
+    m = f.loc[f.index.isin(symbols)].dropna(how="all")
     preds = pd.Series(model.predict(m[model.feature_columns]), index=m.index)
     out = preds.sort_values(ascending=False).rename("prediction").to_frame()
     out.index.name = "symbol"
@@ -260,6 +274,7 @@ def save_signals(df: pd.DataFrame, as_of: Optional[str] = None,
         "computed_at": datetime.now().isoformat(timespec="seconds"),
         "n_symbols": int(len(df)),
         "model": str(spec["model"]),
+        "model_sha256": spec.get("model_sha256"),
         "bar_source": "canonical+overlay" if overlay else "canonical",
         "overlay_sessions": [str(x.date()) for x in overlay],
         "overlay_bars_sha256": overlay_sha,
@@ -359,9 +374,11 @@ def refresh_signals(signal_date: Optional[str] = None,
 
 def save_portfolio_state(as_of: str, plan: dict) -> Path:
     QUANT_DIR.mkdir(parents=True, exist_ok=True)
-    state = {"as_of": as_of,
-             "computed_at": datetime.now().isoformat(timespec="seconds"),
-             **{k: v for k, v in plan.items() if k != "rows"}}
+    # This legacy state file is tracked in Git. Keep personal balances,
+    # symbols and manual reasons exclusively under data/decision/.
+    public = ("version", "signal_version", "generated_at", "execution_day", "regime")
+    state = {"as_of": as_of, "computed_at": datetime.now().isoformat(timespec="seconds"),
+             **{k: plan[k] for k in public if k in plan}}
     PORTFOLIO_STATE.write_text(
         json.dumps(state, indent=2, ensure_ascii=False, default=str),
         encoding="utf-8")
@@ -374,20 +391,8 @@ def portfolio_state() -> dict:
     return json.loads(PORTFOLIO_STATE.read_text(encoding="utf-8"))
 
 
-def refresh_portfolio_state(capital: float = 500_000.0,
-                            top_k: int = 20,
-                            **kwargs) -> dict:
-    """Build the trade plan with EXPLICIT sizing and stamp the state file.
-
-    这里的 500_000 / 20 是**回测口径**。面向用户的每日计划不要用这些
-    默认值 —— 它不知道账户资金、套用小资金 K 规则、也不做实时价覆盖。
-    刷新链的 portfolio_refresh 已经改走 `write_recommendation_note`
-    （账户口径）；直接调用本函数时请显式传 capital/top_k。
-    """
-    from trade_plan.plan import build_trade_plan, save_plan
-
-    plan = build_trade_plan(capital=capital, top_k=top_k, **kwargs)
-    save_plan(plan)
-    save_portfolio_state(plan["as_of"], plan)
-    return {"as_of": plan["as_of"], "n_positions": len(plan["rows"]),
+def refresh_portfolio_state() -> dict:
+    from scripts.quant.write_recommendation_note import generate
+    plan = generate(online=False)
+    return {"as_of": plan["as_of"], "n_positions": plan["n_positions"],
             "invested": plan["total_buy_value"]}

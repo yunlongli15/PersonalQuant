@@ -60,8 +60,8 @@ if not unavailable_block(card, "策略状态不可用"):
         chips.append(("DRIFT DETECTED", "INVALID"))
     render_chips(chips)
     st.caption(f"策略版本 **{card['strategy_version']}** ｜ "
-               f"冻结于 {card.get('frozen_at')} ｜ "
-               f"forward 起点 {card.get('forward_start_date')} ｜ "
+               f"最近信号 {card.get('last_signal')} ｜ "
+               f"信号来源 {card.get('signal_source')} ｜ "
                f"模型 `{card.get('model')}`")
 
 val = portfolio_service.valuation()
@@ -135,7 +135,7 @@ with b1:
             f"- 调仓：{card['rebalance']['frequency']} / "
             f"{card['rebalance']['rule']}\n"
             f"- 分配：`{card['allocation_method']}`\n"
-            f"- 标签：FROZEN · PAPER（不可由界面修改）")
+            f"- 标签：人工复核 · 不自动交易")
 
 with b2:
     st.subheader("最新建议")

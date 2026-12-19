@@ -91,16 +91,16 @@ def main() -> int:
     from trade_plan.plan import load_plan
 
     plan = load_plan()
-    ok_plan = bool(plan and plan.get("rows"))
-    check("trade plan artifacts",
-          ok_plan and (PROJECT_ROOT / "data" / "quant" / "trade_plans").exists())
+    ok_plan = bool(plan and plan.get("version") == 2)
+    check("trade plan artifacts", ok_plan)
     if ok_plan:
         rows = plan["rows"]
-        lots_ok = all(r["shares"] % 100 == 0 for r in rows)
-        band_ok = all(r["entry_low"] <= r["recommended_entry_price"]
-                      <= r["entry_high"] for r in rows)
-        stop_ok = all((r.get("stop_loss") or 0) <
-                      r["recommended_entry_price"] for r in rows)
+        entries = [r for r in rows if r["action"] == "WATCH"]
+        lots_ok = all(r["shares"] % 100 == 0 for r in entries)
+        band_ok = all(r["entry_low"] <= r["current_price"] <= r["entry_high"]
+                      for r in entries)
+        stop_ok = all(r["stop_loss"] < r["target_price"] for r in rows
+                      if r["action"] != "WATCH")
         cash_ok = plan["remaining_cash"] >= 0
         check("plan: 100-share lots", lots_ok)
         check("plan: entry band around price", band_ok)

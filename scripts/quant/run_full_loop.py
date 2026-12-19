@@ -109,8 +109,6 @@ def main() -> int:
                     help="also run the network refresh jobs")
     ap.add_argument("--demo-wealth", action="store_true")
     ap.add_argument("--clean-demo", action="store_true")
-    ap.add_argument("--capital", type=float, default=500_000.0)
-    ap.add_argument("--top-k", type=int, default=20)
     args = ap.parse_args()
 
     if args.clean_demo:
@@ -162,12 +160,11 @@ def main() -> int:
 
         p = load_plan()
         if not p:
-            p = build_trade_plan(capital=args.capital, top_k=args.top_k)
+            p = build_trade_plan()
             save_plan(p)
         return (f"{p['n_positions']} positions, invested "
                 f"{p['total_buy_value']:,.0f}, fees "
-                f"{p['estimated_fees']:,.0f}, net exp "
-                f"{p['expected_net_return_pct']*100:.2f}%")
+                f"{p['estimated_fees']:,.0f}")
 
     results.append(step("trade_plan", plan))
 

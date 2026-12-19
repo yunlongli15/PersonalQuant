@@ -85,7 +85,7 @@ def build_universe(
                 {s: fb_map.get(s) is not None and fb_map[s] <= cutoff
                  for s in missing}
             )
-            sec = sec[age_ok | proxy.reindex(sec.index).fillna(False)]
+            sec = sec[age_ok | proxy.reindex(sec.index, fill_value=False)]
         else:
             sec = sec[age_ok]
 

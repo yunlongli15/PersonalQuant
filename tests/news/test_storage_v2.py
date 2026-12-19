@@ -30,13 +30,12 @@ DOCUMENT_ONLY = ["content_hash", "raw_hash", "org_id", "source_count"]
 
 
 @pytest.fixture
-def probe():
-    conn = db.connect()
-    conn.execute(f"DROP TABLE IF EXISTS {TABLE}")
-    try:
+def probe(monkeypatch):
+    import duckdb
+
+    with duckdb.connect(":memory:") as conn:
+        monkeypatch.setattr(db, "connect", lambda read_only=False: conn)
         yield conn
-    finally:
-        conn.execute(f"DROP TABLE IF EXISTS {TABLE}")
 
 
 def _cols(conn):

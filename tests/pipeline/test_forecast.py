@@ -128,6 +128,30 @@ def test_trend_classification():
     assert fc.trend_of(0.02, 0.4) == "flat"        # return up but odds < 50%
 
 
+def test_display_limit_and_symbol_lookup_keep_full_pool_percentile(synth, monkeypatch, tmp_path):
+    from pipeline import signals
+
+    sh, labels, dates, syms = synth
+    day = str((dates[-1] + pd.Timedelta(days=60)).date())
+    scores = pd.DataFrame({"symbol": syms, "name": syms, "signal_date": day,
+                           "prediction": np.linspace(-1, 1, len(syms))})
+    cal = fc.build_calibration(day, score_history=sh, labels=labels)
+    monkeypatch.setattr(fc, "current_scores", lambda *args: scores)
+    monkeypatch.setattr(fc, "build_calibration", lambda *args: cal)
+    monkeypatch.setattr(fc, "save_calibration", lambda x: None)
+    monkeypatch.setattr(fc, "FORECAST_DIR", tmp_path)
+    monkeypatch.setattr(fc, "FORECAST_STATE", tmp_path / "state.json")
+    monkeypatch.setattr(signals, "signals_state", lambda: {"strategy": signals.PRODUCTION_STRATEGY})
+    full = fc.forecast_for_date(day)
+    one = fc.forecast_for_date(day, [syms[-3]])
+    fc.refresh_forecasts(day, top_k=3)
+    limited = fc.load_forecasts()
+    assert len(limited) == 9 and "name" in limited and "name_x" not in limited
+    for result in (full, limited):
+        rows = result[result.symbol == syms[-3]].reset_index(drop=True)
+        pd.testing.assert_frame_equal(rows, one)
+
+
 def test_model_info_is_versioned():
     info = fc.ForecastModelInfo().as_dict()
     for key in ("name", "base_model", "training_period", "features",

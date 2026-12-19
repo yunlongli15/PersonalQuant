@@ -52,7 +52,7 @@ font-size:12px;border:1px solid var(--line)}
 .donut-center{fill:var(--ink);font-size:16px;font-weight:600}
 form.stack{display:grid;gap:10px;max-width:560px}
 label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
-input,select,button{padding:8px 10px;border-radius:6px;
+textarea,input,select,button{padding:8px 10px;border-radius:6px;
 border:1px solid var(--line);background:#0d1117;color:var(--ink);
 font-size:14px}
 button{background:var(--accent);color:#06121f;font-weight:600;
@@ -219,7 +219,7 @@ def dashboard(wealth: dict, signals: dict, data: dict) -> str:
 
     # quant signals
     body.append('<div class="card" style="margin-top:16px">'
-                '<h2>今日量化信号</h2>')
+                '<h2>模型排名 · 未经过账户、市场和新闻筛选</h2>')
     if not signals.get("available"):
         body.append(not_available(signals))
     else:
@@ -229,8 +229,8 @@ def dashboard(wealth: dict, signals: dict, data: dict) -> str:
         body.append(table(["#", "代码", "名称", "信号分"], rows,
                           left_cols=[0, 1, 2]))
         body.append(f'<div class="note">数据日期 {esc(signals.get("as_of"))} · '
-                    f'{signals.get("n_symbols")} symbols scored · '
-                    f'<a href="/quant/signals">all signals</a></div>')
+                    f'{signals.get("n_symbols")} 只已评分 · '
+                    f'<a href="/quant/signals">查看原始信号</a></div>')
     body.append("</div>")
 
     # data status
@@ -593,14 +593,14 @@ def accounts_page(rows: List[dict]) -> str:
 
 
 def signals_page(vm: dict) -> str:
-    body = ['<h2 style="margin-top:0">Today\'s signals</h2>']
+    body = ['<h2 style="margin-top:0">模型原始信号</h2>']
     if not vm.get("available"):
         body.append(not_available(vm))
     else:
         body.append(f'<div class="note">数据日期 {esc(vm.get("as_of"))} · '
                     f'model {esc(vm.get("model_version"))} · '
-                    f'{vm.get("n_symbols")} symbols · ranking is the frozen '
-                    f'S3 signal; the UI never re-orders it</div>')
+                    f'{vm.get("n_symbols")} 只 · 原始排名未经过交易约束，'
+                    f'请前往交易计划核对账户、市场和新闻风险</div>')
         body.append('<div class="card" style="margin-top:12px">')
         body.append(table(
             ["排名", "代码", "名称", "信号分"],
@@ -665,73 +665,104 @@ def symbol_page(vm: dict) -> str:
     return layout("个股详情", "/quant/signals", "".join(body))
 
 
-def trade_plan_page(vm: dict) -> str:
-    body = ['<h2 style="margin-top:0">交易计划</h2>']
+def trade_plan_page(vm: dict, message="") -> str:
+    from html import escape
+    title = "交易计划"
+    day = escape(str(vm.get("signal_date") or ""))
+    account = vm.get("profile") or {}
+    held = "\n".join(" ".join(str(r[k]) for k in
+                     ("symbol", "shares", "cost", "bought", "sellable"))
+                     for r in account.get("positions", []))
+    veto = "\n".join(f"{s} {why}" for s, why in account.get("veto", {}).items())
+    body = [f'<h2>交易计划 <span class="muted">· 收盘信号 {day or "缺失"}</span></h2>']
+    if message:
+        body.append(f'<div class="banner warn">{esc(message)}</div>')
     if not vm.get("available"):
         body.append(not_available(vm))
-        body.append(f'<div class="note">Generate one with '
-                    f'<code>python scripts/quant/refresh_all.py --only '
-                    f'portfolio_refresh</code></div>')
-        return layout("交易计划", "/quant/trade-plan", "".join(body))
-    body.append('<div class="grid cols-4">'
-                + kpi("可投入资金", money(vm["capital"]),
-                      f'{esc(vm["frequency"])} · {esc(vm["risk_profile"])}')
-                + kpi("买入金额合计", money(vm["total_buy_value"]),
-                      f'{pct(vm["total_buy_value"]/vm["capital"])} invested')
-                + kpi("预估交易费用", money(vm["estimated_fees"]),
-                      f'cash residual {money(vm["remaining_cash"])}')
-                + kpi("预期净收益",
-                      money(vm["expected_net_return_value"]),
-                      pct(vm["expected_net_return_pct"]) + " on capital",
-                      signed_class(vm["expected_net_return_value"]))
-                + "</div>")
-    # 日期必须写清楚：信号日是"数据到哪一天"，生成时间是"什么时候算的"。
-    # 只显示其中一个会让人以为计划是旧的（2026-09-21 实际反馈）。
-    _asof = esc(vm.get("as_of"))
-    _gen = esc(str(vm.get("generated_at") or "—")[:16].replace("T", " "))
-    body.append(f'<div class="note">信号日（数据截至） <b>{_asof}</b> · '
-                f'生成于 {_gen} · allocation = '
-                f'{esc(vm["allocation_method"])} '
-                f'({esc(vm["optimizer_status"])}) · expected volatility '
-                f'{pct(vm.get("expected_volatility"))} · '
-                f'{vm["n_positions"]} positions · signal '
-                f'{esc(vm.get("signal_version"))} · never an order — '
-                f'accept/modify/reject is yours</div>')
-    rows = []
-    for r in vm["rows"]:
-        badge = esc(r.get("board_name") or "")
-        if r.get("can_buy") is False:
-            badge = f'<span class="badge bad">{badge} 不可买</span>'
-        elif "临界" in (r.get("restriction_reason") or ""):
-            badge = f'<span class="badge warn">{badge} 临界</span>'
-        note = ""
-        if r.get("shares", 0) == 0:
-            note = "买不起1手"
-        rows.append([
-            esc(r["symbol"]), esc(r.get("name")), badge,
-            str(r.get("raw_rank")),
-            money(r["current_price"]), money(r["recommended_entry_price"]),
-            f'{money(r["entry_low"])}–{money(r["entry_high"])}',
-            str(r["shares"]), money(r["buy_value"]),
-            money(r.get("target_price")), money(r.get("stop_loss")),
-            pct(r.get("expected_return")), note])
-    body.append('<div class="card" style="margin-top:16px"><h2>建议下单清单'
-                '（仅供参考）</h2>'
-                + table(["代码", "名称", "板块", "排名", "现价", "建议买入价", "可接受区间", "股数", "金额", "目标价", "止损", "预期净收益", "备注"], rows,
-                        left_cols=[0, 1, 2])
-                + "</div>")
-    ex = vm.get("excluded_restricted") or []
-    if ex:
-        exrows = [[esc(d["symbol"]), esc(d.get("name")),
-                   esc(d.get("board_name")), str(d.get("raw_rank")),
-                   money(d.get("capital_required"), 0),
-                   esc(d.get("reason"))] for d in ex[:20]]
-        body.append('<div class="card" style="margin-top:16px">'
-                    '<h2>因交易权限被排除（未占用资金）</h2>'
-                    + table(["代码", "名称", "板块", "排名", "门槛(元)", "原因"], exrows, left_cols=[0, 1, 2, 5])
-                    + '<div class="note">这些标的信号很好但账户暂时买不了；'
-                      '开通对应板块后会自动回到候选池</div></div>')
-    return layout("交易计划", "/quant/trade-plan", "".join(body))
+        body.append('<p>收盘后运行 <code>.\\pq.ps1 scripts/quant/refresh_all.py</code>。'
+                    '信号更新后，在下方核对账户。过期计划不显示买卖清单。</p>')
+    else:
+        body.append('<div class="grid cols-4">'
+                    + kpi("复核日", esc(vm["execution_day"]), "买入窗口 09:30–09:35")
+                    + kpi("市场状态", esc(vm["regime"]), "目标仓位上限 " + pct(vm["exposure_cap"]))
+                    + kpi("可用现金", money(vm["cash"]), "不预支卖出款")
+                    + kpi("买入金额上限", money(vm["total_buy_value"]),
+                          "另预留费用 " + money(vm["estimated_fees"])) + "</div>")
+        body.append(f'<p class="note">{esc(vm["signal_version"])} · 生成于 {esc(vm["generated_at"])}'
+                    f' · 站上 20 日均线的主板股票占比，沪 {pct(vm["breadth"].get("SH"))}'
+                    f' / 深 {pct(vm["breadth"].get("SZ"))} · 市场减仓受换手额度限制</p>')
+        for reason in vm["blockers"] + list(vm["source_issues"].values()):
+            body.append(f'<div class="banner warn">{esc(reason)}</div>')
+        if vm["regime"] == "双弱" and vm["exposure_cap"] == 0:
+            body.append('<div class="banner warn">沪深主板同时偏弱，本期不新开仓。'
+                        '已有持仓按换手额度分批减仓，触发退出时优先复核。</div>')
+        holdings = [r for r in vm["rows"] if r["action"] != "WATCH"]
+        watch = [r for r in vm["rows"] if r["action"] == "WATCH"]
+        body.append('<div class="card" style="overflow:auto"><h2>先核对持仓</h2>'
+                    + table(["代码", "持有", "可卖", "含费成本", "复核日持有天数", "止盈", "止损", "拟卖股数", "原因"],
+                            [[esc(r["symbol"]), str(r["held"]), str(r["sellable"]), money(r["cost"]),
+                              str(r["age"]), money(r["target_price"]), money(r["stop_loss"]),
+                              str(r["shares"]), esc(" / ".join(r["reasons"]))] for r in holdings])
+                    + '<p class="note">按预计净收益触发。止损和止盈可突破普通换手上限。'
+                    + (f'第 {vm["policy"]["max_sessions"]} 个后续交易日到期。'
+                       if vm["policy"]["max_sessions"] else '不设固定到期日。')
+                    + '跌停、停牌及当日新买股可能无法卖出。待卖提示会保留，'
+                      '请先核对实际成交、未成交委托及剩余可卖股数。</p></div>')
+        body.append('<div class="card" style="margin:14px 0;overflow:auto"><h2>再看开盘候选</h2>'
+                    + table(["代码", "名称", "信号排名", "收盘价", "开盘及现价区间", "股数上限", "占用金额上限", "费用"],
+                            [[esc(r["symbol"]), esc(r["name"]), str(r["raw_rank"]), money(r["current_price"]),
+                              f'{money(r["entry_low"])} – {money(r["entry_high"])}', str(r["shares"]),
+                              money(r["buy_value"]), money(r["fee"])] for r in watch])
+                    + '<p class="note">开盘越界全天放弃，不等回落补买。实际成交后用含费成本重算退出价。'
+                      '未成交不计入持仓。仅供人工复核。</p></div>')
+        body.append('<details class="card"><summary>公告与媒体风险 · 跳过记录</summary>')
+        for sym, hits in vm["hits"].items():
+            for hit in hits:
+                body.append(f'<p>{esc(sym)} · {esc(hit["source"])} · {esc(hit["published"])}'
+                            f' · {esc(hit["title"])}<br><small>{esc(hit["url"])}</small></p>')
+        body.append(table(["代码", "名称", "原排名", "跳过原因"],
+                          [[esc(r["symbol"]), esc(r["name"]), str(r["raw_rank"]), esc(r["reason"])]
+                           for r in vm["excluded"]], left_cols=[0, 1, 3]) + "</details>")
+        if vm["rows"]:
+            options = "".join(f'<option>{escape(r["symbol"])}</option>' for r in vm["rows"])
+            body.append(f"""<details class="card" style="margin:14px 0" open>
+                <summary>复核当日报价 · 先核对券商行情</summary>
+                <form class="stack" method="post" action="/quant/trade-plan/check">
+                <label>证券<select name="symbol">{options}</select></label>
+                <label>券商当日名称<input name="name" required></label>
+                <label>行情时间（上海时间，90 秒内）<input name="stamp" type="datetime-local" step="1" required></label>
+                <div class="grid cols-4">""")
+            for k, label in [("prev_close", "前收参考价"), ("opening", "开盘价"), ("price", "当前可成交报价"),
+                             ("lower", "跌停价"), ("upper", "涨停价"), ("volume", "累计成交量")]:
+                body.append(f'<label>{label}<input type="number" step="any" name="{k}" required></label>')
+            body.append("""</div><div><input type="checkbox" name="trading"> 当前正常交易</div>
+                <div><input type="checkbox" name="confirmed"> 已核对最新公告、股名、持仓、现金及未成交委托</div>
+                <label>复核或跳过理由<input name="note"></label>
+                <button>检查并记入本地日志</button></form></details>""")
+    opened = "" if vm.get("available") and not vm["blockers"] else "open"
+    balance = escape(str(account.get("cash", "")))
+    body.append(f"""<details class="card" style="margin:14px 0" {opened}>
+        <summary>收盘后核对账户 · 上次确认 {esc(account.get("as_of") or "无")}</summary>
+        <p class="note">只填本策略的沪深主板持仓和可用现金，空仓留空。独立保存，不修改财富流水。</p>
+        <form class="stack" method="post" action="/quant/trade-plan/account">
+        <input type="hidden" name="day" value="{day}">
+        <label>可用现金（元）<input name="cash" type="number" min="0" step="0.01" value="{balance}" required></label>
+        <label>每行依次填代码、股数、含费成本、最近买入日、次日可卖股数
+        <textarea name="holdings" rows="4" placeholder="600000.SH 200 10.05 2026-09-30 200">{esc(held)}</textarea></label>
+        <label>人工排除 · 每行填代码和理由
+        <textarea name="excludes" rows="2" placeholder="600000.SH 公告待查">{esc(veto)}</textarea></label>
+        <div><input type="checkbox" name="refresh_media" checked> 联网重查持仓和候选新闻，向东方财富查询股票代码。
+        取消勾选时仅使用本期缓存，未覆盖的标的禁止新买。</div>
+        <button>确认 {day} 账户并重新计算</button></form></details>""")
+    if vm.get("replays"):
+        runs = vm["replays"]
+        body.append('<div class="card" style="overflow:auto"><h2>历史回放 · 与账户计划分开记录</h2>'
+                    + table(["市场规则", "版本", "信号起点", "末次执行", "天数", "初始资金", "买入", "越界", "费用", "模拟净收益"],
+                            [[esc(r["label"]), esc(r["model"]), esc(r["start"]), esc(r["end"]),
+                              str(r["n"]), money(r["capital"]), str(r["buys"]), str(r["skips"]),
+                              money(r["fees"]), pct(r["net"])] for r in runs])
+                    + f'<p class="note">{esc(runs[0]["limitations"])} 短期结果不做年化，不能证明策略有效。</p></div>')
+    return layout(title, "/quant/trade-plan", "".join(body))
 
 
 def research_page(vm: dict) -> str:

@@ -25,11 +25,10 @@ class TestFirstUsableDate:
 
 @pytest.fixture(scope="module")
 def seeded_db():
-    """Seed report_documents with a small PIT scenario."""
+    """Keep synthetic reports out of the persistent financial database."""
+    import duckdb
     from personal_quant import db
 
-    conn = db.connect()
-    conn.execute("DELETE FROM report_documents WHERE symbol LIKE 'TST%'")
     rows = [
         # FY2024 announced 2025-04-01
         ("TST699999-2024-annual_report", "699999.SH", "SH", 2024, "annual",
@@ -47,14 +46,12 @@ def seeded_db():
          "sse", None, None, "source_unavailable", None, None, None, None, None,
          "not_started"),
     ]
-    for r in rows:
-        ph = ",".join(["?"] * len(r))
-        conn.execute(
-            f"INSERT OR REPLACE INTO report_documents VALUES ({ph})",
-            list(r),
-        )
-    yield
-    conn.execute("DELETE FROM report_documents WHERE symbol LIKE 'TST%'")
+    with duckdb.connect(":memory:") as conn, pytest.MonkeyPatch.context() as patch:
+        conn.execute(db.SCHEMA_SQL)
+        patch.setattr(db, "connect", lambda read_only=False: conn)
+        ph = ",".join(["?"] * len(rows[0]))
+        conn.executemany(f"INSERT INTO report_documents VALUES ({ph})", rows)
+        yield
 
 
 def test_availability_status(seeded_db):

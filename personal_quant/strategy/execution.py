@@ -62,7 +62,7 @@ def _price(v) -> Optional[float]:
         f = float(v)
     except (TypeError, ValueError):
         return None
-    return None if math.isnan(f) else f
+    return f if math.isfinite(f) else None
 
 
 def t1_open_and_prev_close(
@@ -70,7 +70,7 @@ def t1_open_and_prev_close(
 ) -> tuple[Optional[pd.Timestamp], Optional[float], Optional[float]]:
     """Return (t1_date, t1_open_raw, prev_close_raw) or Nones if no bar."""
     df = db.connect().execute(
-        "SELECT trade_date, open, close FROM daily_bars "
+        "SELECT trade_date, open, close, volume FROM daily_bars "
         "WHERE symbol=? AND trade_date BETWEEN ? AND ? ORDER BY trade_date "
         "LIMIT 2",
         [symbol, signal_date, signal_date + pd.Timedelta(days=10)],
@@ -83,7 +83,7 @@ def t1_open_and_prev_close(
         return None, None, None
     row_t = df[df["trade_date"] == signal_date]
     row_t1 = df[df["trade_date"] == t1]
-    if row_t1.empty:
+    if row_t1.empty or (_price(row_t1["volume"].iloc[0]) or 0) <= 0:
         return t1, None, None
     prev_close = _price(row_t["close"].iloc[0]) if not row_t.empty else None
     return t1, _price(row_t1["open"].iloc[0]), prev_close
@@ -101,13 +101,15 @@ def execute_order(
     Returns an OrderResult; shares are integers (lots already applied by the
     caller for buys).
     """
+    if side not in ("BUY", "SELL"):
+        raise ValueError("side must be BUY or SELL")
     if shares <= 0:
         return OrderResult(symbol, TradeStatus.NO_TRADE, 0, None, "zero shares")
     t1, open_price, prev_close = t1_open_and_prev_close(symbol, signal_date)
-    if t1 is None or open_price is None:
+    if t1 is None or open_price is None or open_price <= 0:
         return OrderResult(symbol, TradeStatus.NO_TRADE, 0, None,
                            "no T+1 bar (suspended/halted)")
-    if prev_close is None:
+    if prev_close is None or prev_close <= 0:
         return OrderResult(symbol, TradeStatus.NO_TRADE, 0, None,
                            "no prev close")
     if side == "BUY" and open_price >= prev_close * (1 + limit_threshold):

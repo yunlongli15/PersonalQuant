@@ -1,0 +1,2 @@
+# LightGBM model bytes are checked against the training manifest on load.
+experiments/clean/clean_A_purged/model.txt binary

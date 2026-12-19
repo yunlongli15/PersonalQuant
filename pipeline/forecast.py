@@ -1,19 +1,8 @@
 # -*- coding: utf-8 -*-
 """Price-trend forecast engine (STEP 7D).
 
-Design (deliberately NOT a zoo of models — spec §43):
-
-    ONE frozen model  = the production S3 score (Alpha158 + factor_pack_v1
-                        + news, trained 2015-2021 — untouched)
-    THREE horizons    = 1D / 5D / 20D conditional distributions, estimated
-                        from realized forward returns conditioned on the
-                        score's cross-sectional bucket
-
-Why conditional distributions instead of three separately trained
-models: the frozen score is the system's validated signal; training extra
-models would create signals that never passed the STEP 4-6 acceptance
-gates, and stacking unvalidated models is exactly what the spec warns
-against. Bucketing is rank-based, so it transfers across score scales.
+The default strategy determines the score calibration dataset. Estimates
+are for research only and do not set the account's exit thresholds.
 
 PIT (spec §44): the calibration sample uses only observations whose
 realized outcome was complete strictly BEFORE the forecast date
@@ -68,7 +57,7 @@ def production_preds() -> Path:
     """
     from pipeline.signals import PRODUCTION_STRATEGY, strategy_spec
 
-    return strategy_spec(PRODUCTION_STRATEGY)["model_path"].parent         / "predictions.parquet"
+    return strategy_spec(PRODUCTION_STRATEGY)["model_path"].parent / "predictions.parquet"
 
 
 def research_walkforward_applies() -> bool:
@@ -209,6 +198,13 @@ def build_calibration(as_of: str,
     merged["window_end"] = merged["date"] + pd.to_timedelta(
         merged["horizon"] * 2, unit="D")     # calendar-day slack
     merged = merged[merged["window_end"] < as_of_ts]
+    if labels is None:
+        # Calendar-day padding alone is insufficient around long holidays.
+        from pipeline.freshness import trading_calendar
+        cal = trading_calendar().unique().sort_values()
+        available = cal[cal < as_of_ts]
+        idx = available.get_indexer(merged["date"])
+        merged = merged[(idx >= 0) & (idx + merged["horizon"].to_numpy() < len(available))]
     if merged.empty:
         return pd.DataFrame()
 
@@ -335,13 +331,10 @@ def forecast_for_date(signal_date: str,
     sc = scores if scores is not None else current_scores(signal_date)
     if sc.empty:
         return pd.DataFrame()
-    if symbols is not None:
-        sc = sc[sc["symbol"].isin(list(symbols))]
     cal = build_calibration(signal_date)
     df = forecast_scores(sc, cal, signal_date)
-    if not df.empty and "name" in sc.columns:
-        df = df.merge(sc[["symbol", "name"]].drop_duplicates(),
-                      on="symbol", how="left")
+    if symbols is not None and not df.empty:
+        df = df[df["symbol"].isin(symbols)].reset_index(drop=True)
     return df
 
 
@@ -365,16 +358,20 @@ def refresh_forecasts(signal_date: Optional[str] = None,
             f"signal snapshot is dated {sig_dates}, not {as_of} — "
             f"refusing to label stale scores as today's forecast; "
             f"run signal_refresh first")
-    scores = sc.sort_values("prediction", ascending=False).head(top_k)
+    from pipeline.signals import signals_state, PRODUCTION_STRATEGY
+    state = signals_state()
+    if state.get("strategy") != PRODUCTION_STRATEGY:
+        raise RuntimeError("信号模型与预测校准模型不同，请先运行 signal_refresh")
+    # The display limit must not change a stock's percentile in the universe.
+    scores = sc.sort_values("prediction", ascending=False, kind="stable")
     cal = build_calibration(as_of)
     if cal.empty:
         raise RuntimeError("calibration sample is empty (need score history "
                            "+ realized labels)")
     save_calibration(cal)
     df = forecast_scores(scores, cal, as_of)
-    if not df.empty and "name" in scores.columns:
-        df = df.merge(scores[["symbol", "name"]].drop_duplicates(),
-                      on="symbol", how="left")
+    if not df.empty:
+        df = df[df["symbol"].isin(scores.head(top_k)["symbol"])].reset_index(drop=True)
     FORECAST_DIR.mkdir(parents=True, exist_ok=True)
     p = FORECAST_DIR / f"forecast_{as_of}.parquet"
     df.to_parquet(p, index=False)
@@ -384,8 +381,6 @@ def refresh_forecasts(signal_date: Optional[str] = None,
     # 策略会把正在跑的前瞻实验读到的 target/stop 悄悄换掉：2026-10-06
     # 实测就是这样，`forecast_2026-09-30.parquet` 被 clean 的校准覆盖了，
     # 而 daily_exit_paper_v1 钉的是 S3_v1。
-    from pipeline.signals import PRODUCTION_STRATEGY
-
     (FORECAST_DIR / f"forecast_{PRODUCTION_STRATEGY}_{as_of}.parquet") \
         .write_bytes(p.read_bytes())
     info = model_info()

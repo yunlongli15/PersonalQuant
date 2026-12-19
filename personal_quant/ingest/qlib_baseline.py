@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import time
+from uuid import uuid4
 from pathlib import Path
 from typing import List
 
@@ -96,7 +97,14 @@ def ingest_daily_bars(
             if sub.empty:
                 continue
             p = config.PARQUET_SUBDIRS["daily"] / f"bars_{year}.parquet"
-            sub.to_parquet(p, index=False)
+            # DuckDB may have the previous partition open on Windows.
+            # Publish only a finished file, never truncate the active one.
+            staged = p.with_name(f".{p.name}.{uuid4().hex}.tmp")
+            try:
+                sub.to_parquet(staged, index=False)
+                staged.replace(p)
+            finally:
+                staged.unlink(missing_ok=True)
             written.append(p)
         if verbose:
             print(

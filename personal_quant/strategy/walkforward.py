@@ -71,13 +71,16 @@ def run_walk_forward(
     those dates; date_loader returns the rebalance dates of a period.
     Returns the full prediction frame (date, symbol, prediction, label).
     """
+    from .windows import mature_dates, validate_windows
+    validate_windows(config)
+    horizon = config["label"]["horizon_days"]
     params = dict(config["model"]["params"])
     seed = config["model"]["seed"]
     out_dir.mkdir(parents=True, exist_ok=True)
     frames = []
     periods = list(walk_forward_periods(eval_start, eval_end, QUARTERLY))
     for i, (tr_s, tr_e, pe_s, pe_e) in enumerate(periods):
-        train_dates = date_loader(tr_s, tr_e)
+        train_dates = mature_dates(date_loader(tr_s, tr_e), tr_e, horizon)
         period_dates = date_loader(pe_s, pe_e)
         if not period_dates:
             continue
@@ -107,7 +110,7 @@ def run_walk_forward(
             fwd = conn.execute(
                 "SELECT symbol, close * factor AS adj FROM daily_bars "
                 "WHERE trade_date = ? AND symbol IN (SELECT unnest(?::VARCHAR[]))",
-                [_eval_t_plus_h(d, horizon=20), list(f["symbol"])],
+                [_eval_t_plus_h(d, horizon=horizon), list(f["symbol"])],
             ).fetch_df().set_index("symbol")["adj"]
             labels[d] = (fwd / base - 1.0).dropna()
         preds = []

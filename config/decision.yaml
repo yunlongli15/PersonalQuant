@@ -1,0 +1,16 @@
+# 人工复核 / 模拟回放的初始假设，未做收益优化。资金与费率沿用账户和 strategy_v1。
+top_k: 8
+rank_buffer: 6             # 持仓在前 14 名内保留，不因名次微调来回买卖
+max_weight: 0.15
+turnover: 0.30             # 每日普通买卖合计 / 前收净值，风险退出可突破
+exposure_strong: 0.85
+exposure_mixed: 0.40
+exposure_weak: 0.0
+breadth_threshold: 0.50    # 沪、深主板各自站上 20 日均线的家数占比
+gap_down: 0.02
+gap_up: 0.01
+take_profit: 0.03          # 以含买入费成本、扣预计卖出费后的净收益计算
+stop_loss: 0.04
+max_sessions: null         # 默认不按天数退出。设为正整数时，买入日记 0
+news_days: 60
+media_candidates: 20

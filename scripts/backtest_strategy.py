@@ -33,7 +33,6 @@ from personal_quant.strategy.backtest import MonthlyBacktest
 from personal_quant.strategy.costs import TransactionCostModel
 from personal_quant.strategy.features import build_training_data, compute_features
 from personal_quant.strategy.model import AlphaModel, compute_ic
-from personal_quant.strategy.qlib_provider import init_qlib_with_canonical
 from personal_quant.strategy.rebalance import rebalance_dates
 from personal_quant.strategy.reproducibility import build_manifest, save_manifest
 from personal_quant.strategy.universe import build_universe
@@ -97,6 +96,9 @@ def main() -> int:
     args = ap.parse_args()
 
     config = load_config()
+    from personal_quant.strategy.windows import validate_windows, mature_dates
+    validate_windows(config)
+    horizon = config["label"]["horizon_days"]
     ts = config["time_split"]
     train_s, train_e = ts["train"]
     valid_s, valid_e = ts["valid"]
@@ -113,7 +115,6 @@ def main() -> int:
     save_manifest(manifest, out_dir)
 
     print(f"run_id: {run_id}")
-    init_qlib_with_canonical()
 
     # ---- features: compute slices for train+valid+test(+eval) periods -----
     print("[1/5] computing Alpha158 features ...")
@@ -132,6 +133,8 @@ def main() -> int:
 
     train_dates = rebalance_dates(train_s, train_e)
     valid_dates = rebalance_dates(valid_s, valid_e)
+    train_dates = mature_dates(train_dates, ts["train"][1], horizon)
+    valid_dates = mature_dates(valid_dates, ts["valid"][1], horizon)
     # per-date PIT universes: training rows only from stocks investable at
     # that date (listing age, suspension, liquidity)
     date_universes = {
@@ -139,9 +142,9 @@ def main() -> int:
         for d in train_dates + valid_dates
     }
     train_df = build_training_data(instruments, train_dates,
-                                   date_universes=date_universes)
+                                   horizon_days=horizon, date_universes=date_universes)
     valid_df = build_training_data(instruments, valid_dates,
-                                   date_universes=date_universes)
+                                   horizon_days=horizon, date_universes=date_universes)
     model = AlphaModel(dict(config["model"]["params"]),
                        seed=config["model"]["seed"])
     fit_metrics = model.fit(
@@ -164,7 +167,7 @@ def main() -> int:
         f = feats.get(d)
         if f is None or f.empty:
             continue
-        labels = compute_labels(instruments, [d])[d]
+        labels = compute_labels(instruments, [d], horizon)[d]
         m = flatten_columns(f).copy()
         m["label"] = labels
         m = m.dropna(subset=["label"])
@@ -208,7 +211,7 @@ def main() -> int:
                     continue
                 m = _fl(f).copy()
                 if labels:
-                    m["label"] = compute_labels(list(f.index), [d])[d]
+                    m["label"] = compute_labels(list(f.index), [d], horizon)[d]
                     m = m.dropna(subset=["label"])
                 else:
                     m["label"] = pd.NA

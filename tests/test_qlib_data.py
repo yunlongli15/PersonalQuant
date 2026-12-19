@@ -28,7 +28,9 @@ def qlib_session():
     import qlib
     from qlib.constant import REG_CN
 
-    qlib.init(provider_uri=str(QLIB_DATA_PATH), region=REG_CN)
+    # Five symbols suffice here. Re-spawning a process pool from an already
+    # initialized Windows pytest session can loop indefinitely.
+    qlib.init(provider_uri=str(QLIB_DATA_PATH), region=REG_CN, kernels=1)
     yield qlib
     # qlib 无官方 uninit 接口，fixture 结束后保持初始化状态即可
 

@@ -19,38 +19,23 @@ def _pl():
 
 @safe(label="策略状态")
 def status_card() -> dict:
-    """§56：用户每天要知道"系统现在到底运行的是什么"。
+    """Account policy and the last signal are distinct from the V1 paper ledger."""
+    from dataclasses import asdict
+    from pipeline.signals import signals_state, strategy_spec
+    from trade_plan.policy import settings
 
-    全部字段来自**冻结配置本身**，不是从任何结果倒推的。
-    """
-    from paper_live.config import verify_freeze
-
-    s = _pl()
-    fr = verify_freeze({"paper_live": s})
-    sig = read_json(PROJECT_ROOT / "data/quant/signals_state.json") or {}
+    spec, state = strategy_spec(), signals_state()
+    policy, _ = settings()
     return {
-        "available": True,
-        "strategy_version": s["strategy_version"],
-        "status": "FROZEN" if fr.get("is_frozen") and not fr.get("drift")
-                  else "DRIFT_DETECTED",
-        "freeze_detail": fr.get("detail"),
-        "frozen_at": s.get("frozen_at"),
-        "alpha_signal": s["alpha"]["signal"],
-        "model": s["alpha"]["model"],
-        "feature_packs": s["alpha"]["feature_packs"],
-        "label_horizon_days": s["alpha"]["label_horizon_days"],
-        "allocation_method": s["portfolio"]["allocation_method"],
-        "top_k": s["portfolio"]["top_k"],
-        "rebalance": s["portfolio"]["rebalance"],
-        "constraints": s["portfolio"]["constraints"],
-        "execution": s["execution"],
-        "capital_initial": s["capital"]["initial"],
-        "forward_start_date": s["forward_start_date"],
-        "record_only": s["record_only"],
-        "tags": ["FROZEN", "LIVE PAPER", "RESEARCH ONLY"],
-        "last_signal": sig.get("as_of"),
-        "last_signal_at": sig.get("computed_at"),
-        "n_signal_symbols": sig.get("n_symbols"),
+        "available": True, "strategy_version": spec["name"],
+        "status": "REVIEW_ONLY", "alpha_signal": spec["features_label"],
+        "model": spec["model"], "feature_packs": [spec["feature_version"]],
+        "label_horizon_days": 20, "allocation_method": "正分数加权、持仓排名缓冲",
+        "top_k": policy.top_k, "rebalance": {"frequency": "每日", "rule": "先减后增"},
+        "constraints": asdict(policy), "execution": {"model": "次日开盘区间复核"},
+        "tags": ["RESEARCH ONLY", "NO BROKER"],
+        "last_signal": state.get("as_of"), "last_signal_at": state.get("computed_at"),
+        "n_signal_symbols": state.get("n_symbols"), "signal_source": state.get("strategy"),
     }
 
 
@@ -98,20 +83,13 @@ def versus_actual() -> dict:
 
     只比较，不调整。持有重合度 / 权重偏离都是**事实**，不是指令。
     """
-    from pipeline.signals import load_signals
-    from . import portfolio_service
+    from trade_plan.desk import current
 
-    pos = portfolio_service.positions()
-    if not pos.get("available"):
-        return pos
-    sig = load_signals()
-    if sig is None or sig.empty:
-        return unavailable("还没有信号快照（先跑 refresh_all.py）")
-
-    top = sig.nsmallest(int(_pl()["portfolio"]["top_k"]), "raw_rank")
-    target = {r["symbol"]: 1.0 / len(top) for _, r in top.iterrows()} \
-        if len(top) else {}
-    actual = {r["symbol"]: to_float(r["weight"]) for r in pos["rows"]}
+    plan = current()
+    if plan["blockers"]:
+        return unavailable("、".join(plan["blockers"]))
+    target = {r["symbol"]: r["target_weight"] for r in plan["rows"] if r["target_weight"] > 0}
+    actual = {r["symbol"]: r["weight"] for r in plan["rows"] if r["weight"] > 0}
 
     overlap = sorted(set(target) & set(actual))
     rows = []
@@ -123,7 +101,7 @@ def versus_actual() -> dict:
                      else ("target_only" if sym in target else "actual_only")})
     rows.sort(key=lambda r: -abs(r["drift"]))
     return {
-        "available": True, "signal_date": str(sig["signal_date"].iloc[0]),
+        "available": True, "signal_date": plan["as_of"],
         "n_target": len(target), "n_actual": len(actual),
         "n_overlap": len(overlap),
         "overlap_ratio": (len(overlap) / len(target)) if target else None,

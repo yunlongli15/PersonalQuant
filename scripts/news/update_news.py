@@ -6,7 +6,7 @@
     python scripts/news/update_news.py --backfill-sse --start 2018-01-01
     python scripts/news/update_news.py --backfill-szse --max-stocks 800
 
-- incremental: fetch each trading day after the last successful date
+- incremental: refresh calendar days, including late and weekend filings
 - backfill-sse: whole-market per-day queries (the SSE bulletin API
   ignores per-stock filters; locally filtered by SECURITY_CODE)
 - backfill-szse: per-stock queries (cap-ranked from daily_valuation),
@@ -224,26 +224,71 @@ def main() -> int:
         print(f"[backfill-szse] done: {done} stocks, {new} new docs")
         return 0
 
-    # ---- incremental: every trading day after the last successful date ---
-    last = state["last_successful_date"]
-    start = pd.Timestamp(args.start or last or "2026-09-05")
-    days = trading_days_between(start, end)
-    print(f"[incremental] {len(days)} days from {start.date()}")
-    for d in days:
-        docs = fetch_day(sse, szse, d, state)
-        if docs:
-            stats = upsert_documents(docs)
-            print(f"[incremental] {d}: {stats['inserted']} new", flush=True)
-        # only advance past a settled day: an empty fresh day may just be
-        # the source index lagging — retried on the next run
-        if docs or (datetime.now().date() - d).days >= 7:
-            state["last_successful_date"] = str(d)
-            save_state(state)
-        else:
-            print(f"[incremental] {d}: 0 docs (index may lag) — "
-                  f"will retry next run", flush=True)
-            break
-    return 0
+    # The derived factor calendar is built AFTER this job and may still
+    # end yesterday. Include weekends and refresh the unsettled tail.
+    return incremental(state, args.start, end.date(), args.table)
+
+
+def _published(doc):
+    if not doc.time_known or pd.isna(doc.published_at):
+        return None
+    ts = pd.Timestamp(doc.published_at)
+    if ts.tzinfo is not None:
+        ts = ts.tz_convert("Asia/Shanghai").tz_localize(None)
+    return ts
+
+
+def incremental(state, start, end, table="news_documents"):
+    progress = state.setdefault("coverage_" + table, {})
+    failures = []
+    for source, provider in (("sse", SSEProvider), ("szse", SZSEProvider)):
+        source_state = progress.setdefault(source, {})
+        last = source_state.get("through") or state.get("last_successful_date") or "2026-09-05"
+        first = pd.Timestamp(start or last).date()
+        if not start:
+            first = min(first, end - timedelta(days=7))
+        client = provider(use_cache=False)
+        source_state["error"] = None
+        latest = None
+        for day in pd.date_range(first, end):
+            d = str(day.date())
+            try:
+                docs = client.fetch_announcements(d, d)
+                # SSE labels a Friday evening release with Saturday's date.
+                # Only count already public, timestamped filings. Do not move
+                # the ingestion cursor one day ahead or skip the next refresh.
+                if source == "sse" and day.date() == end:
+                    following = str(end + timedelta(days=1))
+                    extra = client.fetch_announcements(following, following)
+                    now = pd.Timestamp.now(tz="Asia/Shanghai").tz_localize(None)
+                    docs.extend(doc for doc in extra if (ts := _published(doc)) is not None
+                                and ts.date() <= end and ts <= now)
+                if docs:
+                    docs = list({doc.document_id: doc for doc in docs}.values())
+                    upsert_documents(docs, table=table, bulk=True)
+                    source_state["last_nonempty"] = d
+                    now = pd.Timestamp.now(tz="Asia/Shanghai").tz_localize(None)
+                    for doc in docs:
+                        stamp = _published(doc)
+                        if stamp is not None and stamp <= now and stamp.date() <= end:
+                            latest = max(stamp, latest) if latest is not None else stamp
+                source_state.update(through=d, checked_at=datetime.now().isoformat(),
+                                    latest_publication=latest.isoformat() if latest is not None else "",
+                                    count=len(docs))
+                print(f"[{source}] {d} {len(docs)} 份")
+            except Exception as exc:
+                source_state["error"] = f"{d} {type(exc).__name__}"
+                failures.append(source)
+                print(f"[{source}] {d} 未完成，保留上次进度")
+                break
+            finally:
+                save_state(state)
+    dates = [progress[x].get("through") for x in ("sse", "szse")]
+    if all(dates) and table == "news_documents":
+        state["last_successful_date"] = min(dates)
+    state["sources_blocked"] = failures
+    save_state(state)
+    return int(bool(failures))
 
 
 if __name__ == "__main__":

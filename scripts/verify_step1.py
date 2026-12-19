@@ -71,7 +71,7 @@ def main() -> int:
 
     # --- 4. qlib.init() ---
     try:
-        qlib.init(provider_uri=str(QLIB_DATA_DIR), region="cn")
+        qlib.init(provider_uri=str(QLIB_DATA_DIR), region="cn", kernels=1)
         from qlib.config import C
 
         data_path = str(C.provider_uri["__DEFAULT_FREQ"])
@@ -130,7 +130,7 @@ def main() -> int:
     for label, obj in [
         ("Alpha158 handler", "qlib.contrib.data.handler.Alpha158"),
         ("LGBModel", "qlib.contrib.model.gbdt.LGBModel"),
-        ("TopkDropoutStrategy", "qlib.contrib.strategy.TopkDropoutStrategy"),
+        ("DatasetH", "qlib.data.dataset.DatasetH"),
         ("SignalRecord", "qlib.workflow.record_temp.SignalRecord"),
         ("SigAnaRecord", "qlib.workflow.record_temp.SigAnaRecord"),
         ("PortAnaRecord", "qlib.workflow.record_temp.PortAnaRecord"),
@@ -152,6 +152,10 @@ def main() -> int:
     if wf.is_file():
         import re
 
+        sys.path.insert(0, str(PROJECT_ROOT))
+        from personal_quant.strategy.windows import load_training_config
+        load_training_config(wf)
+        check("Workflow training and fit windows", True)
         text = wf.read_text(encoding="utf-8")
         ok_provider = re.search(r'provider_uri:\s*"([^"]+)"', text)
         if ok_provider:

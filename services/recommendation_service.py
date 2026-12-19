@@ -8,20 +8,14 @@ from __future__ import annotations
 
 from typing import Dict, List, Optional
 
-from ._common import PROJECT_ROOT, read_json, safe, to_float, unavailable
+from ._common import safe, to_float, unavailable
 
 TAGS = ["PAPER ONLY", "NO BROKER", "RESEARCH ONLY"]
 
 
 def _latest_plan() -> Optional[dict]:
-    """读最近的交易计划（权威来源：data/quant/trade_plans/）。"""
-    d = PROJECT_ROOT / "data" / "quant" / "trade_plans"
-    if not d.exists():
-        return None
-    files = sorted(d.glob("trade_plan_*.json"))
-    if not files:
-        return None
-    return read_json(files[-1])
+    from trade_plan.desk import current
+    return current()
 
 
 @safe(label="调仓建议")
@@ -31,7 +25,7 @@ def latest(capital: Optional[float] = None) -> dict:
     if plan is None:
         return unavailable("还没有交易计划（先跑 scripts/quant/refresh_all.py）")
 
-    cap = float(capital) if capital else to_float(plan.get("capital"))
+    cap = to_float(plan.get("capital"))
     rows = []
     for r in plan.get("rows", []):
         rows.append({
@@ -49,7 +43,7 @@ def latest(capital: Optional[float] = None) -> dict:
             "target_value": (to_float(r.get("target_weight")) * cap),
             "estimated_shares": r.get("shares"),
             "estimated_trade_value": r.get("buy_value"),
-            "estimated_fee": None,
+            "estimated_fee": r.get("fee"),
             "target_price": r.get("target_price"),
             "stop_loss": r.get("stop_loss"),
             "reasons": r.get("reasons") or [],
@@ -70,8 +64,10 @@ def latest(capital: Optional[float] = None) -> dict:
     return {
         "available": True,
         "signal_date": plan.get("as_of"),
-        "execution_date": None,          # 由页面按 T+1 规则推导展示
+        "execution_date": plan["execution_day"],
         "strategy_version": plan.get("signal_version"),
+        "blockers": plan["blockers"], "regime": plan["regime"],
+        "source_issues": plan["source_issues"], "excluded": plan["excluded"],
         "data_snapshot": plan.get("price_source"),
         "model_version": plan.get("signal_version"),
         "forecast_version": plan.get("forecast_version"),
@@ -101,7 +97,7 @@ def simulate(capital: float = 500_000.0,
     from trade_plan.plan import build_trade_plan
 
     plan = build_trade_plan(capital=float(capital),
-                            top_k=int(top_k) if top_k else 20,
+                            top_k=int(top_k) if top_k else None,
                             holdings=holdings or {})
     rows = []
     for r in plan.get("rows", []):
@@ -118,7 +114,7 @@ def simulate(capital: float = 500_000.0,
     return {
         "available": True,
         "as_of": plan.get("as_of"), "capital": capital,
-        "n_buys": sum(1 for r in rows if r["action"] == "BUY"),
+        "n_buys": sum(1 for r in rows if r["action"] == "WATCH"),
         "total_buy_value": plan.get("total_buy_value"),
         "remaining_cash": plan.get("remaining_cash"),
         "cash_residual_pct": plan.get("cash_residual_pct"),

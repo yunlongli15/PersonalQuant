@@ -15,7 +15,7 @@ S3_v1 的树已经学过新闻特征，它的分裂点是在有新闻列的前�
 （PHASE 7 §四）
 
 产出（每个候选一个目录）：
-    experiments/clean/<name>/model.txt / summary.json / manifest.json /
+    experiments/clean/<name>_purged/model.txt / summary.json / manifest.json /
     nav.parquet / turnover.parquet / predictions.parquet /
     monthly_predictions.parquet / trades.parquet
 """
@@ -42,7 +42,6 @@ from personal_quant.strategy.costs import TransactionCostModel
 from personal_quant.strategy.features import (compute_features, compute_labels,
                                               flatten_columns)
 from personal_quant.strategy.model import AlphaModel, compute_ic
-from personal_quant.strategy.qlib_provider import init_qlib_with_canonical
 from personal_quant.strategy.rebalance import rebalance_dates
 from personal_quant.strategy.universe import build_universe
 
@@ -88,16 +87,18 @@ def main() -> int:
     args = ap.parse_args()
 
     name = "clean_A" if args.features == "alpha158" else "clean_B"
-    out_dir = Path(args.out_dir) if args.out_dir else OUT_ROOT / name
+    out_dir = Path(args.out_dir) if args.out_dir else OUT_ROOT / (name + "_purged")
     out_dir.mkdir(parents=True, exist_ok=True)
 
     import yaml
 
     cfg_path = PROJECT_ROOT / "config" / "strategy_v1.yaml"
     config = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
+    from personal_quant.strategy.windows import validate_windows, mature_dates
+    validate_windows(config)
+    horizon = config["label"]["horizon_days"]
     ts = config["time_split"]
     cost_model = TransactionCostModel.from_config(config)
-    init_qlib_with_canonical()
 
     # ---- 特征集 ---------------------------------------------------------
     custom: list = []
@@ -119,12 +120,14 @@ def main() -> int:
     # ---- 数据 -----------------------------------------------------------
     train_dates = rebalance_dates(ts["train"][0], ts["train"][1])
     valid_dates = rebalance_dates(ts["valid"][0], ts["valid"][1])
+    train_dates = mature_dates(train_dates, ts["train"][1], horizon)
+    valid_dates = mature_dates(valid_dates, ts["valid"][1], horizon)
     test_dates = rebalance_dates(ts["test"][0], ts["test"][1])
     all_dates = sorted(set(train_dates + valid_dates + test_dates))
     instruments = sorted({s for d in all_dates
                           for s in build_universe(d, config)["symbol"]})
     feats = compute_features(instruments, all_dates, cache=True)
-    labels = compute_labels(instruments, all_dates, 20)
+    labels = compute_labels(instruments, all_dates, horizon)
     date_universes = {d: build_universe(d, config)["symbol"].tolist()
                       for d in all_dates}
 
@@ -163,7 +166,7 @@ def main() -> int:
             m["label"] = lab
             m = m.dropna(subset=["label"])
             univ = date_universes.get(d)
-            if univ:
+            if univ is not None:
                 m = m[m.index.isin(univ)]
             m["date"] = d
             frames.append(m.reset_index())
@@ -261,7 +264,11 @@ def main() -> int:
 
     # ---- 版本化 manifest（PHASE 7 §十三）--------------------------------
     manifest = {
-        "run_id": name,
+        "run_id": out_dir.name,
+        "label_window_checked": True,
+        "last_train_signal": str(train_dates[-1].date()),
+        "last_valid_signal": str(valid_dates[-1].date()),
+        "model_sha256": _sha256(out_dir / "model.txt"),
         "created_at": datetime.now().isoformat(timespec="seconds"),
         "git_commit": _git_commit(),
         "python_version": platform.python_version(),

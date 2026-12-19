@@ -81,8 +81,11 @@ def build_summary(ctx) -> dict:
             recommendation = {
                 "signal_date": rec.get("signal_date"),
                 "n_rows": rec.get("n_rows"),
-                "total_buy_value": rec.get("total_buy_value"),
-                "rows": rec.get("rows", [])[:20],
+                "execution_date": rec.get("execution_date"),
+                "strategy": rec.get("strategy_version"),
+                # Daily reports are tracked. Never include confirmed account
+                # quantities, holdings, weights or personal veto reasons.
+                "regime": rec.get("regime"),
             }
     except Exception:                                          # noqa: BLE001
         pass
@@ -266,16 +269,12 @@ def render_markdown(ctx, summary: dict) -> str:
 
     L += ["", "## 10. 当前建议", ""]
     rec = s.get("recommendation") or {}
-    if rec.get("rows"):
-        L += [f"信号日 **{rec.get('signal_date')}**，共 {rec.get('n_rows')} 条"
-              "（PAPER ONLY）", "",
-              "| 代码 | 名称 | 动作 | 排名 | 目标权重 |", "|---|---|---|---|---|"]
-        for r in rec["rows"][:15]:
-            L.append(f"| {r.get('symbol')} | {r.get('name')} | "
-                     f"{r.get('action')} | {r.get('rank')} | "
-                     f"{_pct(r.get('target_weight'))} |")
+    if rec.get("signal_date"):
+        L.append(f"- {rec['strategy']} · 信号日 {rec['signal_date']} · "
+                 f"复核日 {rec['execution_date']} · 市场 {rec['regime']}。"
+                 "账户明细见本机交易计划页。")
     else:
-        L.append("- 本日无建议（非调仓日或还没有交易计划）")
+        L.append("- 本日无有效账户计划，需核对信号日期和数据状态。")
 
     L += ["", "## 11. 风险", ""]
     hb = risk.get("holdings_based") or {}

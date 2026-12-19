@@ -27,7 +27,6 @@ from personal_quant.strategy.costs import TransactionCostModel
 from personal_quant.strategy.features import compute_features, compute_labels
 from personal_quant.strategy.features import flatten_columns
 from personal_quant.strategy.model import AlphaModel, compute_ic
-from personal_quant.strategy.qlib_provider import init_qlib_with_canonical
 from personal_quant.strategy.rebalance import rebalance_dates
 from personal_quant.strategy.reproducibility import build_manifest, save_manifest
 from personal_quant.strategy.universe import build_universe
@@ -75,9 +74,11 @@ def main() -> int:
             f"（{OUT_DIR}）。请用 --out-dir 另指一个。")
 
     config, news_cfg = load_configs()
+    from personal_quant.strategy.windows import validate_windows, mature_dates
+    validate_windows(config)
+    horizon = config["label"]["horizon_days"]
     ts = config["time_split"]
     cost_model = TransactionCostModel.from_config(config)
-    init_qlib_with_canonical()
 
     step4_pack = json.loads((PROJECT_ROOT / "experiments" / "factors"
                              / "factor_run_001" / "factor_pack_v1.json")
@@ -97,12 +98,14 @@ def main() -> int:
 
     train_dates = rebalance_dates(ts["train"][0], ts["train"][1])
     valid_dates = rebalance_dates(ts["valid"][0], ts["valid"][1])
+    train_dates = mature_dates(train_dates, ts["train"][1], horizon)
+    valid_dates = mature_dates(valid_dates, ts["valid"][1], horizon)
     test_dates = rebalance_dates(ts["test"][0], ts["test"][1])
     all_dates = sorted(set(train_dates + valid_dates + test_dates))
     instruments = sorted({s for d in all_dates
                           for s in build_universe(d, config)["symbol"]})
     feats = compute_features(instruments, all_dates, cache=True)
-    labels = compute_labels(instruments, all_dates, 20)
+    labels = compute_labels(instruments, all_dates, horizon)
     date_universes = {d: build_universe(d, config)["symbol"].tolist()
                       for d in all_dates}
 
@@ -137,7 +140,7 @@ def main() -> int:
             m["label"] = lab
             m = m.dropna(subset=["label"])
             univ = date_universes.get(d)
-            if univ:
+            if univ is not None:
                 m = m[m.index.isin(univ)]
             m["date"] = d
             frames.append(m.reset_index())

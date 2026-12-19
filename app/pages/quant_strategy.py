@@ -33,7 +33,7 @@ st.markdown("---")
 c1, c2 = st.columns(2)
 
 with c1:
-    st.subheader("策略配置（冻结）")
+    st.subheader("账户策略")
     st.markdown(
         f"| 项 | 值 |\n|---|---|\n"
         f"| 策略版本 | `{card['strategy_version']}` |\n"
@@ -46,20 +46,17 @@ with c1:
         f"| 调仓 | {card['rebalance']['frequency']} / "
         f"{card['rebalance']['rule']} |\n"
         f"| 执行 | {card['execution']['model']} |\n"
-        f"| 初始资金 | {card['capital_initial']:,.0f} |\n")
+        f"| 最近信号模型 | {card.get('signal_source')} |\n")
 
 with c2:
     st.subheader("约束")
     cons = card["constraints"]
     st.markdown("\n".join(f"- `{k}` = {v}" for k, v in cons.items()))
-    st.caption(f"冻结校验：{card.get('freeze_detail')}")
-    st.caption(f"冻结于 {card.get('frozen_at')}")
-    st.info("这些参数由研究阶段选定并冻结。**界面不提供任何修改入口** —— "
-            "改参数＝新开 run，不是点一下按钮。")
+    st.caption("账户参数见 config/decision.yaml。历史模拟盘使用各自的旧配置。")
 
 st.markdown("---")
 st.subheader("策略 vs 实际账户")
-st.caption("真实账户是否偏离了模型目标（§37）。只比较，**不产生交易指令**。")
+st.caption("按交易计划页核对的资金和持仓比较。仅显示目标偏离。")
 vs = strategy_service.versus_actual()
 if unavailable_block(vs, "无法比较（缺少账户或信号）"):
     pass
@@ -84,7 +81,7 @@ else:
     st.caption(vs.get("note", ""))
 
 st.markdown("---")
-st.subheader("当前信号")
+st.subheader("原始信号 · 未经账户与风险检查")
 sig = factor_service.current_signals(limit=50)
 if unavailable_block(sig, "还没有信号快照"):
     pass

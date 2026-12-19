@@ -27,21 +27,14 @@ rec = recommendation_service.latest()
 if unavailable_block(rec, "还没有交易计划（先跑 refresh_all.py）"):
     st.stop()
 
-# ---------------------------------------------------------------- 元信息 §63
-st.markdown(
-    f"**信号日** {rec.get('signal_date')} ｜ "
-    f"**执行** T+1 开盘 ｜ "
-    f"**策略** `{rec.get('strategy_version')}` ｜ "
-    f"**快照** {rec.get('data_snapshot')} ｜ "
-    f"**模型** `{rec.get('model_version')}`")
-st.caption(f"资金 {money(rec.get('capital'))} ｜ "
-           f"计划买入 {money(rec.get('total_buy_value'))} ｜ "
-           f"剩余现金 {money(rec.get('remaining_cash'))} "
-           f"({pct(rec.get('cash_residual_pct'))}) ｜ "
-           f"预估费用 {money(rec.get('estimated_fees'))} ｜ "
-           f"预期净收益 {pct(rec.get('expected_net_return_pct'))}")
-
-st.markdown("---")
+st.markdown(f"**信号日** {rec['signal_date']} ｜ **复核日** {rec['execution_date']} ｜ "
+            f"**市场** {rec['regime']} ｜ **模型** {rec['strategy_version']}")
+st.caption("WATCH 仅供开盘复核，开盘或现价越界整日放弃。持仓触发价按实际含费成本计算。"
+           "请在本地 Web 交易计划页确认账户与隔夜风险。")
+for issue in rec["blockers"] + list(rec["source_issues"].values()):
+    st.warning(issue)
+with st.expander("跳过原因"):
+    st.dataframe(pd.DataFrame(rec["excluded"]), hide_index=True)
 
 # ---------------------------------------------------------------- 建议表 §24
 rows = rec["rows"]
@@ -54,7 +47,6 @@ st.dataframe(pd.DataFrame([{
     "代码": r["symbol"], "名称": r["name"], "动作": r["action"],
     "排名": r["rank"], "预测分": num(r["prediction"], 4),
     "现价": num(r["current_price"], 3),
-    "建议买入价": num(r["recommended_entry_price"], 3),
     "可接受区间": f"{num(r['entry_low'], 2)} ~ {num(r['entry_high'], 2)}",
     "目标权重": pct(r["target_weight"]),
     "股数": r["estimated_shares"],
@@ -100,7 +92,7 @@ if row:
         st.markdown("**结构化理由：**")
         for t in row["reasons"]:
             st.markdown(f"- {t}")
-    if not row.get("can_buy"):
+    if row.get("can_buy") is False:
         st.warning(f"当前不可买：{row.get('restriction_reason')}")
     st.caption("LLM 生成的解释若存在会单独标注 AI GENERATED；"
                "本页没有使用任何 LLM 输出。")
@@ -109,17 +101,17 @@ st.markdown("---")
 
 # ---------------------------------------------------------------- 模拟 §26
 st.subheader("调仓模拟")
-st.caption("用**同一条引擎路径**算一遍：给多少资金、现在持有什么，会建议买什么。")
+st.caption("按空仓和当前缓存试算，不改变已确认账户。")
 with st.form("sim"):
     c1, c2 = st.columns(2)
-    capital = c1.number_input("资金", min_value=10000.0, value=500000.0,
+    capital = c1.number_input("资金", min_value=0.01, value=float(rec["capital"]),
                               step=10000.0)
-    top_k = c2.number_input("Top-K", min_value=1, max_value=50, value=20)
+    top_k = c2.number_input("Top-K", min_value=1, max_value=20, value=8)
     ok = st.form_submit_button("生成模拟（不写任何东西）")
 if ok:
     sim = recommendation_service.simulate(capital=capital, top_k=int(top_k))
     if sim.get("available"):
-        st.success(f"将买入 {sim['n_buys']} 只，金额 "
+        st.success(f"待复核 {sim['n_buys']} 只，金额上限 "
                    f"{money(sim['total_buy_value'])}，剩余现金 "
                    f"{money(sim['remaining_cash'])} "
                    f"({pct(sim['cash_residual_pct'])})")
@@ -127,7 +119,7 @@ if ok:
             "代码": r["symbol"], "名称": r["name"], "动作": r["action"],
             "价格": num(r["price"], 3), "股数": r["shares"],
             "金额": money(r["value"]), "权重": pct(r["weight"]),
-            "可买": "是" if r["can_buy"] else "否"}
+            "开盘条件": "需复核" if r["action"] == "WATCH" else "—"}
             for r in sim["rows"]]), hide_index=True,
             width="stretch")
         export_button(sim["rows"], "simulation.csv", "导出模拟 CSV")

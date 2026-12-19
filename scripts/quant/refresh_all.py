@@ -31,8 +31,6 @@ def main() -> int:
     ap.add_argument("--only", default=None,
                     help="comma-separated subset of job names")
     ap.add_argument("--continue-on-error", action="store_true")
-    ap.add_argument("--capital", type=float, default=500_000.0)
-    ap.add_argument("--top-k", type=int, default=20)
     args = ap.parse_args()
 
     from pipeline import freshness, jobs, refresh

@@ -168,12 +168,15 @@ def factor_rebase_repair(**kw) -> str:
 
 
 def news_update(**kw) -> str:
-    """增量公告更新（只推进已 settle 的日期）。"""
+    """独立更新沪深公告，补查跨日归档并记录最近实际发布时间。"""
     _maybe_offline()
     from scripts.news import update_news  # type: ignore
 
     with _own_argv():
-        return str(update_news.main())
+        rc = update_news.main()
+    if rc:
+        raise DegradableJobError("部分交易所公告刷新失败，受影响市场禁止新开仓")
+    return "沪深公告更新完成"
 
 
 def news_events_refresh(**kw) -> str:
@@ -185,7 +188,6 @@ def news_events_refresh(**kw) -> str:
     2026-09-27 实际发生：canonical 已到 09-22，派生层停在 09-18，
     于是 09-24 的信号**缺了 09-21/09-22 两天共 1,192 份公告**。
     """
-    _maybe_offline()
     import json
 
     from pipeline.freshness import news_latest
@@ -285,23 +287,14 @@ def factor_refresh(**kw) -> str:
 
 
 def signal_refresh(**kw) -> str:
-    """Rebuild today's alpha signals from the frozen production model."""
+    """Rebuild today's alpha signals from the selected production model."""
     from pipeline.signals import refresh_signals
 
     return str(refresh_signals(**kw))
 
 
 def live_price_refresh(**kw) -> str:
-    """抓当日收盘价，让交易计划的价格是**现在**的价格。
-
-    上游快照通常滞后 1~2 天：信号日的收盘价到第二天就不再是能成交的价格，
-    按它算出来的入场区间会失效（2026-09-22 用户实际反馈）。这里按最新信号
-    的前 N 名抓一次真实收盘价，计划用它覆盖价格输入 —— **排序仍然停在信号
-    日**，两种口径在计划与报告里分别标注。
-
-    抓不到**不算失败**：可能今天还没收盘，也可能没网络。计划照常生成，
-    但报告里会写明价格是哪一天的。
-    """
+    """可选的旧版行情诊断。账户计划使用与信号同日的价格。"""
     _maybe_offline()
     import json
 
@@ -331,33 +324,12 @@ def forecast_refresh(**kw) -> str:
 
 
 def portfolio_refresh(**kw) -> str:
-    """交易计划（**账户口径**）+ 建议 note + portfolio_state。
+    """Publish the same account-aware artifact used by both local UIs."""
+    from scripts.quant.write_recommendation_note import generate
 
-    这里以前直接调 `refresh_portfolio_state(capital=500_000, top_k=20)`：
-    那是**回测口径**，不是这个账户的口径。后果有三层 ——
-    按 50 万下单却按 6.6 万判板块权限（自相矛盾）、不用实时价（入场区间
-    按信号日收盘算）、而且会**覆盖**掉 write_recommendation_note 生成的
-    账户口径计划。现在统一走 write_recommendation_note（它一处处理账户
-    资金、小资金 K 规则、实时价覆盖），再把 portfolio_state 盖成同一个
-    计划，两个入口不会再打架。
-    """
-    from scripts.quant import write_recommendation_note  # type: ignore
-    from trade_plan.plan import load_plan
-
-    from pipeline.signals import save_portfolio_state
-
-    with _own_argv():
-        rc = write_recommendation_note.main()
-    if rc != 0:
-        raise RuntimeError(f"write_recommendation_note exited {rc}")
-    plan = load_plan()
-    if not plan:
-        raise RuntimeError("没有生成交易计划")
-    save_portfolio_state(plan["as_of"], plan)
-    n_buy = len([r for r in plan.get("rows", []) if r.get("shares")])
-    return (f"信号日 {plan['as_of']}；买入 {n_buy} 只 / "
-            f"{plan.get('total_buy_value', 0):,.0f} 元 "
-            f"（资金 {plan.get('capital', 0):,.0f}）")
+    plan = generate(online=not _is_offline())
+    n = sum(r["action"] == "WATCH" for r in plan["rows"])
+    return f"{plan['as_of']} · 待复核 {n} 只 · " + ("、".join(plan["blockers"]) or plan["regime"])
 
 
 #: dependency order (spec §20) — later jobs consume earlier outputs
@@ -382,7 +354,7 @@ REFRESH_JOBS: List[tuple] = [
 #: 下载年报），一次全量抓取实测要 **2 小时以上**（2026-09-21 用户实际
 #: 跑了 7904 秒），而 S3 特征集根本不含财务因子。需要时显式
 #: `--only financial_update`。
-OPT_IN_JOBS = ("financial_update",)
+OPT_IN_JOBS = ("financial_update", "live_price_refresh")
 
 JOB_NAMES = [n for n, _ in REFRESH_JOBS]
 

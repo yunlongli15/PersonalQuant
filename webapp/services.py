@@ -239,19 +239,40 @@ def price_history(symbol: str, days: int = 250) -> List[tuple]:
         return []
 
 
-def trade_plan_view(capital: float = 500_000.0, top_k: int = 20,
-                    rebuild: bool = False) -> dict:
-    """Latest plan; rebuilt on demand from the frozen pipeline."""
-    from trade_plan.plan import build_trade_plan, load_plan, save_plan
+def trade_plan_view(rebuild=False) -> dict:
+    """GET is read-only. A missing or expired plan must not resurrect V1 orders."""
+    from trade_plan import desk
+    from pipeline.signals import signals_state
 
-    plan = None if rebuild else load_plan()
-    if not plan:
-        try:
-            plan = build_trade_plan(capital=capital, top_k=top_k)
-            save_plan(plan)
-        except Exception as e:
-            return {"available": False, "reason": f"{type(e).__name__}: {e}"}
-    return {"available": True, **plan}
+    state = signals_state()
+    view = {"signal_date": state.get("as_of"), "profile": desk.account_data(), "replays": []}
+    for label, name in (("启用市场过滤", "market"), ("关闭市场过滤", "control")):
+        report = desk.read(desk.ROOT / "replay" / f"{name}.json")
+        if report:
+            view["replays"].append({
+                "label": label, "model": report.get("signal_version"),
+                "start": report["first_signal"], "end": report["last_session"],
+                "n": len(report["history"]), "capital": report["capital"],
+                "net": report["net_return"], "fees": report["fees"],
+                "buys": report["counts"].get("开盘区间内", 0),
+                "skips": report["counts"].get("开盘或当前报价越界，当日放弃", 0),
+                "limitations": report["limitations"]})
+    try:
+        plan = desk.current()
+    except (KeyError, ValueError, OSError) as exc:
+        return {**view, "available": False, "reason": str(exc)}
+    return {**view, **plan, "available": True}
+
+
+def confirm_plan(day, cash, holdings, excludes, *, refresh_media=False):
+    from trade_plan import desk
+    desk.confirm(day, cash, holdings, excludes)
+    desk.publish(desk.build(online=refresh_media))
+
+
+def review_quote(symbol, quote, confirmed, note):
+    from trade_plan.desk import check_quote
+    return check_quote(symbol, quote, confirmed, note)
 
 
 def portfolio_view() -> dict:
