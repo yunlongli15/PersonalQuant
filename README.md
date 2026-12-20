@@ -2,7 +2,35 @@
 
 本机使用，人工复核，无券商接口。**日常入口是「交易计划」**。模型排名、历史月度回测、旧版前瞻账本和这套账户规则各自独立。新计划不读取旧版建议价，也不会把模拟成交写入财富流水。
 
-查看[代码架构与运行流程图](docs/架构与运行流程.md)，了解行情、模型、交易计划与人工复核的关系。
+[架构与运行流程图](docs/架构与运行流程.md) · [操作手册](docs/使用说明.md) · [数据与模型清单](数据与模型清单.md) · [研究进度](路线图.md)
+
+## 当前结论 · 2026-12-20
+
+**继续用原 V2 模型做早盘复核，三只持仓方案留在独立模拟账户。** 十个新模型、延迟排名卖出和改到收盘买入均未提高同口径的全期净收益。历史筛选首位在 2026 年亏损 14.00%，现有结果不足以证明未来稳定盈利。
+
+| 计划 | 最多持仓 | 普通买卖合计上限 | 双强 / 分化 / 双弱时的计划仓位上限 |
+|---|---:|---:|---|
+| [默认交易计划](config/decision.yaml) | 8 只 | 30% | 85% / 40% / 0% |
+| [独立模拟组](trade_plan/rebalance_research.py) | 3 只 | 45% | 45% / 40% / 0% |
+
+两组均按单股最多 15%、合格正分前 14 名优先保留、费后 +3% 止盈和 −4% 止损执行，无固定到期。双强时三只组的上限由持仓数和单股限额共同决定。参数只约束计划，停牌、跌停、T+1 等可能阻碍实际减仓。
+
+### 三轮研究如何衔接
+
+以下是 66,000 元模拟账户扣费后的累计结果，均从 2024-01-02 收盘信号开始，未年化。报告可直接在 GitHub 阅读。
+
+| 研究与截止日 | 实验结果 | 如何理解 |
+|---|---|---|
+| [① 止盈止损、跟踪和分批退出](reports/research-2026-12-20/exits.md) · 11 月 30 日 | 默认八只组每日 −18.54%，周末 −1.86%，月末 +2.85% | 相同价格线下，频率和成本显著改变账户结果。逐笔实验另列不同市场环境 |
+| [② 调仓与持仓数量](reports/research-2026-12-20/rebalance.md) · 12 月 18 日 | 八只组每日 −19.16%，三只组每日 +18.00% | 当轮尚未恢复逐日风险简称。三只组由观察历史后补测得到 |
+| [③ 周期、时点和风险过滤](reports/research-2026-12-20/horizons.md) · 12 月 18 日 | 重建股票池后三只组 +18.35%，再过滤历史风险简称后 **+24.54%**，最大回撤 −6.42% | 后两者使用同一套重算评分。收益变化不能归因于补采新闻，历史账户没有完整逐时媒体数据 |
+
+- **预测周期**。新增 1、3、5、10、20 日绝对和相对收益各五个模型，使用次日开盘到未来开盘的标签。相同调仓下，绝对收益组累计依次为 −9.12%、+6.07%、+1.27%、+8.89%、−14.12%。[模型与训练清单](experiments/horizons_20261218/manifest.json)
+- **排名和时点**。三只组跌出前 14 名即安排减仓，若连续两日才处理，累计降至 +12.56%。收盘限价买入为 −11.84%。取消窄区间并统一按涨停价预留资金后，开盘组 +9.40%，收盘组 −18.05%。717 日等权日内均值 +0.122%，隔夜 −0.114%，均为未扣费的价格变化。日线并不能证明 09:35 最好，历史五分钟数据仅有 4 个早晚均合格样本。
+- **新闻核验**。沪深公告已检查 2026-10-14 至 12-20，按证券、标题和发布时间核对 83,989 条记录。246 个风险样本中有 215 个提前至少 5 个自然日命中，旧规则为 217 个。82 个对照样本中命中数由 61 降至 3。规则参考过这批样本，命中不等于能预判 ST。
+- **成交风险**。三倍滑点时三只组累计 +13.75%，再漏买约两成机会，五组中三组亏损，最差 −7.80%。先积累至少 60 个结算日和 30 笔完整往返再复核，届时仍需人工评估。[时点对照](reports/research-2026-12-20/timing.json) · [压力测试](reports/research-2026-12-20/stress.json)
+
+12 月 18 日的模拟名单在公告恢复前已冻结，新增候选为零。12 月 20 日独立复查时，公告拦截 6 个靠前候选，20 个媒体复核对象中 19 个有近期报道，最终 3 个可观察。去掉公告或媒体任一来源时均为零。复查没有回写原名单，也没有产生真实委托。
 
 ## 每天怎么用
 
@@ -45,7 +73,98 @@
 
 账户与复核记录在 `data/decision/account.json`、`plans/`、`audit/`。重训时使用独立目录。运行新模型要同步部署模型、训练清单和校准预测，不能只替换 model.txt。旧 `scripts/run_daily.py` 用于原有研究监控，生成次日计划无需执行它。
 
+### 退出策略实验
+
+以下命令依次执行。先退出占用 DuckDB 的服务。资金参数仅用于模拟，按[本轮报告](reports/research-2026-12-20/exits.md)统一为 66,000 元。研究目录在 `data/decision/replay/exit_study/`，不读取个人账户，不改写日常模型、特征缓存、候选名单或持仓规则。
+
+```powershell
+.\pq.ps1 scripts/quant/study_exits.py --capital 66000
+.\pq.ps1 scripts/quant/exit_scores.py --workers 2
+.\pq.ps1 scripts/quant/study_exits.py --capital 66000 --check-2026
+.\pq.ps1 scripts/quant/exit_inputs.py
+.\pq.ps1 scripts/quant/exit_account.py --capital 66000
+.\pq.ps1 scripts/quant/exit_report.py
+```
+
+- 第一步重做 2024–2025 年月末配对实验，依赖已缓存的各月末 Alpha158。第二步以项目复权行情和 Qlib 表达式分批重算 2024 年初至 2026 年 11 月末的主板分数。要求本地有完整的行情、日历和 2025 年末校验缓存。模型只计算实际使用的特征，旧缓存存在分数差异的股票、排名靠前的股票和抽样股票均须通过原数据提供器完整计算 158 列的交叉核验。
+- 第三步用同一套重算分数重跑历史，并加入 2026 年 1–10 月后续信号。按相同买入对照 20 组固定比例、移动止损、分批卖出和其他基准。报告中的小额预算为首批换手额度均分，另测一手、较大单股预算、只在开盘检查、三倍滑点和 40 日观察期。较长期限只计已经完整到期的样本。逐笔实验在观察期末模拟卖出，独立账户不设到期日。
+- 第四、五步逐日重建主板股票池与沪深各自市场宽度，比较每日、每周末、每月末选股和月内不同日期。每次均按前收现金分配，卖出款隔次计划再使用。非选股日仍检查价格、单股仓位和市场减仓。仅在离线回放中将组合调仓与实验价格退出分开，防止现有止盈止损覆盖对照组。分批优先以整手分配，参考[深交所主板申报数量说明](https://investor.szse.cn/knowledge/t20230308_599142.html)。
+- 最后一步从逐笔统计和账户流水生成 `研究结果.md`。对照 [退出状态与成交计算](trade_plan/exit_research.py)、[样本和按月重抽样](scripts/quant/study_exits.py)、[账户回放与对账](scripts/quant/exit_account.py) 核查假设。结果没有复原历史 ST、新闻覆盖、委托排队、盘口容量或精确的除权分红。研究结果不自动部署。
+
 ---
+
+## 调仓研究和独立模拟账户
+
+**本轮仅用于模拟。** [调仓研究报告](reports/research-2026-12-20/rebalance.md)记录第二轮对照。三只持仓组来自观察历史后的补测，单只计划不超过 15%，普通买卖合计不超过前收净值的 45%，保留合格正分前 14 名的持仓，净止盈 3%、净止损 4%，无固定到期。仍需检查组合风险、行情、新闻和可卖数量。默认交易计划参数没有切换。
+
+### 每天记录一次模拟计划
+
+收盘更新数据、信号和候选新闻后，下一交易日 09:30 前在项目根目录运行以下命令。脚本只读当天已保存的公告及新闻，不会向券商下单，也不会自动定时运行。
+
+```powershell
+.\pq.ps1 scripts/quant/rebalance_paper.py --all
+```
+
+- `daily/three45` 是主要观察组，`daily/base` 为原参数。另有每日 4 只和三个月末方案作对照。所有模拟账户从 66,000 元现金开始，不使用个人账户。单跑主组可改用 `--three`。
+- 记录在 `data/decision/replay/rebalance_study/forward/`，主组在其 `three/` 子目录。当天首次记录后不改选，下一次运行按真实交易日日线模拟结算，打印已结算日、完整往返、成本、收益与回撤。先前报价、账目、规则和模型不一致或缺日时会中止，不回填已错过的计划。跨年须先按[上交所休市公告](https://www.sse.com.cn/disclosure/dealinstruc/closed/list/)补齐并核对 `config/sessions.yaml`。
+- 模拟成交仍用开盘价代替 09:30–09:35 的实际复核和委托。请另外记录同一时间能看到的买卖报价、未成交和实际费用。累计至少 60 个结算日且有 30 笔完整往返后再评估。此为研究复核点，不会自动切换实盘。
+
+### 复现历史对照
+
+先完成上节的 `exit_scores.py` 和 `exit_inputs.py`，确保本机有 2024-01-02 至 2026-12-18 的主板行情、交易日历、对应 V2 模型和 Qlib 环境。使用下列固定顺序，避免覆盖其他资金口径的结果。
+
+```powershell
+.\pq.ps1 scripts/quant/rebalance_inputs.py
+.\pq.ps1 scripts/quant/study_rebalance.py --capital 66000
+.\pq.ps1 scripts/quant/study_rebalance.py --capital 66000 --confirm
+.\pq.ps1 scripts/quant/rebalance_controls.py
+.\pq.ps1 scripts/quant/rebalance_controls.py --three
+.\pq.ps1 scripts/quant/rebalance_report.py
+```
+
+原评分重合区间必须逐条一致。2024–2025 年筛选，2026 年复核。12 月新增的 14 个交易日只作短期检查。后续三只组和邻近参数补测已经用到全段数据，不能当独立样本。历史回放未重建逐日 ST、完整的公告和媒体信息或盘口成交。详见[调仓规则](trade_plan/rebalance_research.py)、[账户回放](scripts/quant/study_rebalance.py)、[随机排序和补测](scripts/quant/rebalance_controls.py)和[独立模拟账本](scripts/quant/rebalance_paper.py)。
+
+---
+
+## 预测周期、排名退出与成交时点研究
+
+[第三轮研究报告](reports/research-2026-12-20/horizons.md)列出原 V2 与十个新模型、六种排名退出方式、开盘和收盘买入的对照。日线开盘价只能近似早盘成交。五分钟对照另外核查 09:35、14:55 和次日开盘价。账户只用当时可观察的历史风险简称，事后查到的风险公告仅用于样本诊断。没有修改默认持仓数量、模型或买入时间。
+
+### 继续积累早晚对照
+
+每次完成上面的三只持仓模拟记账后，可运行 `.\pq.ps1 scripts/quant/horizon_forward.py --fetch`。脚本只读取开盘前已冻结的名单，等买入日与随后一个交易日的收盘记录都到齐后，再核查五分钟行情。保留开盘越界当日放弃的约束，分别记录 09:35 和 14:55 的合格机会、分时缺口、次日跌停等情况。两边均符合且次日开盘可退出时，才计算相同股数的扣费收益对照。结果保存在 `data/decision/replay/horizon_study/forward_times.json`，另见[发布时的对照进度](reports/research-2026-12-20/forward_times.json)。这项核对没有委托排队数据，不会改动原模拟计划或自动运行。
+
+### 复现历史研究
+
+先备好上节的评分和行情文件、2015 年以前的指标预热数据、沪市历史公告缓存与深市简称变更表。所有新实验保存在 data/decision/replay/horizon_study 下。特征提取和十个模型的训练需要较多内存和磁盘空间。首次在完成模型训练后给 horizon_risk.py 加上 --fetch --cases，联网下载深市简称变更及样本公告。首次生成报告前还需按下节做独立核验。已有缓存时可按下列顺序离线复算。
+
+~~~powershell
+.\pq.ps1 scripts/quant/horizon_features.py
+.\pq.ps1 scripts/quant/horizon_train.py
+.\pq.ps1 scripts/quant/horizon_market.py
+.\pq.ps1 scripts/quant/horizon_risk.py
+.\pq.ps1 scripts/quant/study_horizons.py --no-screen
+.\pq.ps1 scripts/quant/study_horizons.py
+.\pq.ps1 scripts/quant/horizon_rank.py
+.\pq.ps1 scripts/quant/horizon_stress.py
+.\pq.ps1 scripts/quant/horizon_timing.py
+.\pq.ps1 scripts/quant/horizon_minutes.py --shadow
+.\pq.ps1 scripts/quant/horizon_minutes.py
+.\pq.ps1 scripts/quant/horizon_report.py
+~~~
+
+第一次运行分时核对时需在 --shadow 后加 --fetch，使用项目已保存的近 40 个交易日窗口。外部接口只能返回近期五分钟线，错过原窗口后需保留本机缓存。报告同时读取下面生成的 coverage.json，复现历史报告时保留原核验文件。旧的抽样试验不参与统计。
+
+### 日常公告更新与隔离核验
+
+日常更新会向前重查近期公告。首次缺少连续覆盖记录时，自动回查整个风险观察期。若已停更较久，可先用 [recover_coverage.py](scripts/news/recover_coverage.py) 按实际起止日分开执行 --phase sse 和 --phase szse，再用相同日期执行 --phase import。导入阶段只读缓存。覆盖不足、缺页、缺少个股报道时不能新增相应仓位。
+
+~~~powershell
+.\pq.ps1 scripts/news/update_news.py
+.\pq.ps1 scripts/quant/horizon_news_check.py --fetch
+~~~
+
+核验使用最新收盘信号，须在下一交易日开盘前执行，只写隔离研究目录。它按 66,000 元空仓重新筛查，并分别模拟移除公告和媒体的结果，不会写入账户和已冻结的模拟计划。新闻用于交易前复核，标题命中须核实事件主体与原文。历史对照中的新规则已参考样本修改，不能作为未来准确率。
 
 ## 旧版研究档案
 

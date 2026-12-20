@@ -1,0 +1,290 @@
+{
+  "data": {
+    "batches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56
+    ],
+    "symbols": 3408,
+    "every": 1,
+    "start": "2015-01-05",
+    "end": "2026-12-18"
+  },
+  "statistics": {
+    "h1": {
+      "train": {
+        "n": 1932783,
+        "dates": 1703,
+        "last_signal": "2021-12-29",
+        "last_exit": "2021-12-31"
+      },
+      "valid": {
+        "n": 698303,
+        "dates": 482,
+        "last_signal": "2023-12-27",
+        "last_exit": "2023-12-29"
+      },
+      "fit": {
+        "best_iteration": 16,
+        "train_rmse": 0.0369485054477425,
+        "valid_rmse": 0.03051941267846917
+      }
+    },
+    "h3": {
+      "train": {
+        "n": 1921937,
+        "dates": 1701,
+        "last_signal": "2021-12-27",
+        "last_exit": "2021-12-31"
+      },
+      "valid": {
+        "n": 695262,
+        "dates": 480,
+        "last_signal": "2023-12-25",
+        "last_exit": "2023-12-29"
+      },
+      "fit": {
+        "best_iteration": 6,
+        "train_rmse": 0.06333566814289464,
+        "valid_rmse": 0.05168905501268584
+      }
+    },
+    "h5": {
+      "train": {
+        "n": 1912442,
+        "dates": 1699,
+        "last_signal": "2021-12-23",
+        "last_exit": "2021-12-31"
+      },
+      "valid": {
+        "n": 692258,
+        "dates": 478,
+        "last_signal": "2023-12-21",
+        "last_exit": "2023-12-29"
+      },
+      "fit": {
+        "best_iteration": 9,
+        "train_rmse": 0.0802801197293206,
+        "valid_rmse": 0.06610431631304517
+      }
+    },
+    "h10": {
+      "train": {
+        "n": 1894561,
+        "dates": 1694,
+        "last_signal": "2021-12-16",
+        "last_exit": "2021-12-31"
+      },
+      "valid": {
+        "n": 684966,
+        "dates": 473,
+        "last_signal": "2023-12-14",
+        "last_exit": "2023-12-29"
+      },
+      "fit": {
+        "best_iteration": 18,
+        "train_rmse": 0.11127247571955699,
+        "valid_rmse": 0.09134736349632107
+      }
+    },
+    "h20": {
+      "train": {
+        "n": 1867076,
+        "dates": 1684,
+        "last_signal": "2021-12-02",
+        "last_exit": "2021-12-31"
+      },
+      "valid": {
+        "n": 670980,
+        "dates": 463,
+        "last_signal": "2023-11-30",
+        "last_exit": "2023-12-29"
+      },
+      "fit": {
+        "best_iteration": 11,
+        "train_rmse": 0.15701781688240035,
+        "valid_rmse": 0.12455458779657158
+      }
+    },
+    "rel1": {
+      "train": {
+        "n": 1932783,
+        "dates": 1703,
+        "last_signal": "2021-12-29",
+        "last_exit": "2021-12-31"
+      },
+      "valid": {
+        "n": 698303,
+        "dates": 482,
+        "last_signal": "2023-12-27",
+        "last_exit": "2023-12-29"
+      },
+      "fit": {
+        "best_iteration": 95,
+        "train_rmse": 0.028630127398375598,
+        "valid_rmse": 0.02779864161849388
+      }
+    },
+    "rel3": {
+      "train": {
+        "n": 1921937,
+        "dates": 1701,
+        "last_signal": "2021-12-27",
+        "last_exit": "2021-12-31"
+      },
+      "valid": {
+        "n": 695262,
+        "dates": 480,
+        "last_signal": "2023-12-25",
+        "last_exit": "2023-12-29"
+      },
+      "fit": {
+        "best_iteration": 77,
+        "train_rmse": 0.04859321174847641,
+        "valid_rmse": 0.046841173428272896
+      }
+    },
+    "rel5": {
+      "train": {
+        "n": 1912442,
+        "dates": 1699,
+        "last_signal": "2021-12-23",
+        "last_exit": "2021-12-31"
+      },
+      "valid": {
+        "n": 692258,
+        "dates": 478,
+        "last_signal": "2023-12-21",
+        "last_exit": "2023-12-29"
+      },
+      "fit": {
+        "best_iteration": 72,
+        "train_rmse": 0.06223099579645565,
+        "valid_rmse": 0.05959988510981605
+      }
+    },
+    "rel10": {
+      "train": {
+        "n": 1894561,
+        "dates": 1694,
+        "last_signal": "2021-12-16",
+        "last_exit": "2021-12-31"
+      },
+      "valid": {
+        "n": 684966,
+        "dates": 473,
+        "last_signal": "2023-12-14",
+        "last_exit": "2023-12-29"
+      },
+      "fit": {
+        "best_iteration": 49,
+        "train_rmse": 0.08657452653180457,
+        "valid_rmse": 0.08227057208987563
+      }
+    },
+    "rel20": {
+      "train": {
+        "n": 1867076,
+        "dates": 1684,
+        "last_signal": "2021-12-02",
+        "last_exit": "2021-12-31"
+      },
+      "valid": {
+        "n": 670980,
+        "dates": 463,
+        "last_signal": "2023-11-30",
+        "last_exit": "2023-12-29"
+      },
+      "fit": {
+        "best_iteration": 44,
+        "train_rmse": 0.12076456131115344,
+        "valid_rmse": 0.11314266282854604
+      }
+    }
+  },
+  "rows": 1336623,
+  "label": "open[t+1+h]/open[t+1]-1",
+  "params": {
+    "objective": "regression",
+    "learning_rate": 0.05,
+    "num_leaves": 31,
+    "max_depth": -1,
+    "n_estimators": 400,
+    "early_stopping_rounds": 50,
+    "feature_fraction": 0.8,
+    "bagging_fraction": 0.8,
+    "bagging_freq": 1,
+    "lambda_l1": 1.0,
+    "lambda_l2": 1.0,
+    "min_child_samples": 20,
+    "num_threads": 6
+  },
+  "seed": 42,
+  "prod_sha256": "71b540db59e0e6383c3b3f06cedffbda3d207124569cb56e867d5a088368ea6c",
+  "files": {
+    "open_h1.txt": "42fa079fb5be391a2f149b06057e83778b92aae141f58656ada87d3ea38db643",
+    "open_rel1.txt": "f575717c18a29131d905dc7c8684d38512228b3b252c62115e8e3423a09d5137",
+    "open_h3.txt": "1a95775179829a6ea55f02c3216eabab19b4f6703baeb6c451c2a42537a987ab",
+    "open_rel3.txt": "126566562d19b4fac8f3df00bc4aae30c2276a38d0e690a84876487f90655e2d",
+    "open_h5.txt": "44591cc048c378575534a74fae64aaaea0435bccb731b7805af53d7e08ad328b",
+    "open_rel5.txt": "610949410d41c48cd61e88450db0b7739d1b64daa9d3f9c4c9f1105c76a2c277",
+    "open_h10.txt": "159dab285dd151bdedfc9fac4ebe99e65883e3c4b3fa552dc64391f76287aab0",
+    "open_rel10.txt": "fa2661d7df3d29fa2bcdff8c98c49cee9d839bed231bba792c0b54a703faf8bf",
+    "open_h20.txt": "f8dfdc721b300b6041311c10ca13b2d7053087d160acd9a6c7577052380483e3",
+    "open_rel20.txt": "0fa2584b36b021e2c26c4fd577738b14895e0a9d0c5738d48b5b77373b982683"
+  }
+}

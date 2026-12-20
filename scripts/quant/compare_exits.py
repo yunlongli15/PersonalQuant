@@ -57,9 +57,7 @@ def trigger(mode, bar, age, target, stop, stats):
     return None, price
 
 
-def compare_one(symbol, sessions, bars, policy, costs, stats):
-    signal, buy = sessions[:2]
-    base, entry = bars.get(signal), bars.get(buy)
+def entry_price(base, entry, policy, stats):
     if not valid_bar(base) or not valid_bar(entry):
         stats["no_entry_bar"] += 1
         return None
@@ -75,6 +73,15 @@ def compare_one(symbol, sessions, bars, policy, costs, stats):
         stats[issue] += 1
         return None
     stats["entered"] += 1
+    return price
+
+
+def compare_one(symbol, sessions, bars, policy, costs, stats):
+    signal, buy = sessions[:2]
+    entry = bars.get(buy)
+    price = entry_price(bars.get(signal), entry, policy, stats)
+    if price is None:
+        return None
     total = 100 * price + tick(costs.buy_cost(100 * price))
     take, stop = thresholds(Position(100, total / 100, buy.date(), 100), policy, costs)
     outcomes, waiting = {}, {}
@@ -110,6 +117,12 @@ def compare_one(symbol, sessions, bars, policy, costs, stats):
     return None
 
 
+def rank_candidates(scores, prices, capital, policy):
+    return [s for s in sorted(scores.index, key=lambda s: (-scores[s], s))
+            if math.isfinite(scores[s]) and scores[s] > 0 and s in prices and
+            band(prices[s], policy)[1] * 100 <= capital * policy.max_weight][:policy.top_k]
+
+
 def run(capital):
     if not math.isfinite(capital) or capital <= 0:
         raise ValueError("资金必须为正数")
@@ -138,9 +151,7 @@ def run(capital):
             SELECT symbol, close FROM daily_bars
             WHERE trade_date=? AND close>0 AND volume>0
         """, [day]).fetch_df().set_index("symbol").close.to_dict()
-        ranked = [s for s in sorted(scores.index, key=lambda s: (-scores[s], s))
-                  if scores[s] > 0 and s in prices and
-                  band(prices[s], policy)[1] * 100 <= capital * policy.max_weight][:policy.top_k]
+        ranked = rank_candidates(scores, prices, capital, policy)
         stats["candidates"] += len(ranked)
         if not ranked:
             continue

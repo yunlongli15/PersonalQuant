@@ -18,9 +18,9 @@ from personal_quant.symbols import normalize_symbol
 from ..schema import MARKET_TZ, NewsDocument, hash_text, make_document_id
 from .base import BaseNewsProvider, register
 
-URL = "http://www.szse.cn/api/disc/announcement/annList"
+URL = "https://www.szse.cn/api/disc/announcement/annList"
 HEADERS = {"Referer": "https://www.szse.cn/disclosure/notice/company/index.html"}
-PAGE_SIZE = 30
+PAGE_SIZE = 50
 
 
 @register
@@ -33,8 +33,9 @@ class SZSEProvider(BaseNewsProvider):
                             symbol: Optional[str] = None) -> List[NewsDocument]:
         out: List[NewsDocument] = []
         page = 1
+        expected, seen = None, set()
         while True:
-            cache_key = f"ann_{start}_{end}_{symbol or 'ALL'}_p{page}"
+            cache_key = f"ann_{start}_{end}_{symbol or 'ALL'}_sz{PAGE_SIZE}_p{page}"
             if self.use_cache:
                 cached = self.load_cache(cache_key)
             else:
@@ -50,10 +51,19 @@ class SZSEProvider(BaseNewsProvider):
                     body["stock"] = [symbol.split(".")[0]]
                 resp = self.post(URL, json=body, headers=HEADERS)
                 d = resp.json()
-                rows = d.get("data") or []
-                total = d.get("announceCount") or 0
+                rows = d["data"] or []
+                total = int(d["announceCount"])
                 self.save_cache(cache_key, {"rows": rows, "total": total})
+            if expected is None:
+                expected = total
+            if (total != expected or total < 0 or
+                    len(rows) != min(PAGE_SIZE, total - (page-1) * PAGE_SIZE)):
+                raise ValueError("深交所公告总数变化或返回缺页")
             for row in rows:
+                ident = row.get("id") or row.get("annId")
+                if not ident or ident in seen:
+                    raise ValueError("深交所公告缺少标识或跨页重复")
+                seen.add(ident)
                 code = row.get("secCode")
                 if isinstance(code, list):   # API returns a one-element list
                     code = code[0] if code else None

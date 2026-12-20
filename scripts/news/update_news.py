@@ -46,8 +46,9 @@ def load_state() -> dict:
 
 def save_state(state: dict) -> None:
     STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    STATE_PATH.write_text(json.dumps(state, ensure_ascii=False, indent=2),
-                          encoding="utf-8")
+    temp = STATE_PATH.with_suffix(".json.tmp")
+    temp.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
+    temp.replace(STATE_PATH)
 
 
 def trading_days_between(start, end) -> list:
@@ -238,7 +239,7 @@ def _published(doc):
     return ts
 
 
-def incremental(state, start, end, table="news_documents"):
+def incremental(state, start, end, table="news_documents", *, cached_recovery=False):
     progress = state.setdefault("coverage_" + table, {})
     failures = []
     for source, provider in (("sse", SSEProvider), ("szse", SZSEProvider)):
@@ -246,9 +247,22 @@ def incremental(state, start, end, table="news_documents"):
         last = source_state.get("through") or state.get("last_successful_date") or "2026-09-05"
         first = pd.Timestamp(start or last).date()
         if not start:
-            first = min(first, end - timedelta(days=7))
-        client = provider(use_cache=False)
-        source_state["error"] = None
+            # Legacy cursors did not prove that both markets had continuous
+            # coverage. Seed an entire review window on first verified sync.
+            window = 7
+            if not source_state.get("since"):
+                from trade_plan.policy import settings
+                window = max(window, settings()[0].news_days + 3)
+            first = min(first, end - timedelta(days=window))
+        client = provider(use_cache=cached_recovery)
+        client.cache_only = cached_recovery
+        old_end = source_state.get("through")
+        if first > end or (old_end and end < pd.Timestamp(old_end).date()):
+            raise ValueError("公告日期范围有误或会使已验证进度倒退")
+        if old_end and first > pd.Timestamp(old_end).date() + timedelta(days=1):
+            raise ValueError("公告更新不能跨过未核查的日期")
+        since = min(source_state.get("since") or str(first), str(first))
+        source_state["error"] = "更新尚未完成"
         latest = None
         for day in pd.date_range(first, end):
             d = str(day.date())
@@ -264,7 +278,7 @@ def incremental(state, start, end, table="news_documents"):
                     docs.extend(doc for doc in extra if (ts := _published(doc)) is not None
                                 and ts.date() <= end and ts <= now)
                 if docs:
-                    docs = list({doc.document_id: doc for doc in docs}.values())
+                    docs = list({(doc.symbol, doc.document_id): doc for doc in docs}.values())
                     upsert_documents(docs, table=table, bulk=True)
                     source_state["last_nonempty"] = d
                     now = pd.Timestamp.now(tz="Asia/Shanghai").tz_localize(None)
@@ -272,14 +286,16 @@ def incremental(state, start, end, table="news_documents"):
                         stamp = _published(doc)
                         if stamp is not None and stamp <= now and stamp.date() <= end:
                             latest = max(stamp, latest) if latest is not None else stamp
-                source_state.update(through=d, checked_at=datetime.now().isoformat(),
+                source_state.update(through=max(old_end or d, d), since=since, checked_at=datetime.now().isoformat(),
                                     latest_publication=latest.isoformat() if latest is not None else "",
                                     count=len(docs))
+                if day.date() == end:
+                    source_state["error"] = None
                 print(f"[{source}] {d} {len(docs)} 份")
             except Exception as exc:
                 source_state["error"] = f"{d} {type(exc).__name__}"
                 failures.append(source)
-                print(f"[{source}] {d} 未完成，保留上次进度")
+                print(f"[{source}] {d} 未完成，保留上次进度 {type(exc).__name__} {str(exc)[:180]}")
                 break
             finally:
                 save_state(state)

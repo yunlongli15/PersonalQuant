@@ -48,6 +48,7 @@ class BaseNewsProvider(ABC):
         self.min_delay = min_delay
         self.max_delay = max_delay
         self._last_request: float = 0.0
+        self._http = requests.Session()
 
     # -- polite HTTP -----------------------------------------------------
     def _sleep_politely(self) -> None:
@@ -62,6 +63,8 @@ class BaseNewsProvider(ABC):
     def get(self, url: str, params=None, headers=None, timeout: int = 60,
             retries: int = 3) -> requests.Response:
         """Polite GET with retry/backoff; SourceBlockedError on 403/429."""
+        if getattr(self, "cache_only", False):
+            raise ValueError("公告归档缺页，回补阶段禁止联网补猜")
         merged = {"User-Agent": config.USER_AGENT, **({} or {})}
         if headers:
             merged.update(headers)
@@ -69,7 +72,7 @@ class BaseNewsProvider(ABC):
         for attempt in range(1, retries + 1):
             self._throttle()
             try:
-                resp = requests.get(url, params=params, headers=merged,
+                resp = self._http.get(url, params=params, headers=merged,
                                     timeout=timeout)
                 self._last_request = time.time()
                 if resp.status_code in (403, 429):
@@ -89,6 +92,8 @@ class BaseNewsProvider(ABC):
 
     def post(self, url: str, json=None, data=None, headers=None,
              timeout: int = 60, retries: int = 3) -> requests.Response:
+        if getattr(self, "cache_only", False):
+            raise ValueError("公告归档缺页，回补阶段禁止联网补猜")
         merged = {"User-Agent": config.USER_AGENT}
         if headers:
             merged.update(headers)
@@ -96,7 +101,7 @@ class BaseNewsProvider(ABC):
         for attempt in range(1, retries + 1):
             self._throttle()
             try:
-                resp = requests.post(url, json=json, data=data,
+                resp = self._http.post(url, json=json, data=data,
                                      headers=merged, timeout=timeout)
                 self._last_request = time.time()
                 if resp.status_code in (403, 429):

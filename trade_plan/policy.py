@@ -4,6 +4,7 @@ from datetime import date
 from math import isfinite
 from pathlib import Path
 import re
+import unicodedata
 
 import yaml
 
@@ -14,6 +15,11 @@ from personal_quant.strategy.costs import TransactionCostModel
 # cannot establish trading permission for the other boards.
 MAIN = re.compile(r"(?:(?:600|601|603|605)\d{3}\.SH|(?:000|001|002|003)\d{3}\.SZ)")
 RISK_NAME = re.compile(r"^(?:XD|XR|DR)?(?:S|N|C)?\*?ST|退市|退$", re.I)
+
+
+def risk_name(name):
+    text = unicodedata.normalize("NFKC", str(name))
+    return bool(RISK_NAME.search(re.sub(r"\s+", "", text)))
 
 
 @dataclass(frozen=True)
@@ -79,7 +85,16 @@ def exposure(breadth, policy):
             ("双强", policy.exposure_strong)][n]
 
 
-def generate_target_weight_position(scores, current, policy, cap):
+def positive_ranking(scores):
+    return sorted((s for s, score in scores.items() if isfinite(score) and score > 0),
+                  key=lambda s: (-scores[s], s))
+
+
+def retained_holdings(ranked, current, policy):
+    return [s for s in ranked[:policy.top_k + policy.rank_buffer] if s in current][:policy.top_k]
+
+
+def generate_target_weight_position(scores, current, policy, cap, *, retained=None):
     """Higher positive scores get more weight. No averaging up or down.
 
     current contains even unranked positions. Retain incumbents inside
@@ -88,9 +103,14 @@ def generate_target_weight_position(scores, current, policy, cap):
     """
     if not 0 <= cap <= 1 or any(not isfinite(w) or w < 0 for w in current.values()):
         raise ValueError("无效的仓位")
-    ranked = sorted((s for s, score in scores.items() if isfinite(score) and score > 0),
-                    key=lambda s: (-scores[s], s))
-    keep = [s for s in ranked[:policy.top_k + policy.rank_buffer] if s in current][:policy.top_k]
+    ranked = positive_ranking(scores)
+    keep = retained_holdings(ranked, current, policy)
+    if retained is not None:
+        # An explicit retention decision only affects rank exits. Risk reductions
+        # below still apply even when every incumbent is retained.
+        keep = set(retained)
+        if not keep.issubset(current) or len(keep) > policy.top_k:
+            raise ValueError("保留名单必须是持仓子集，且不得超过持仓上限")
     target = dict(current)
     budget = policy.turnover
     # Trim lowest ranks first, including holdings that fell out of the pool.

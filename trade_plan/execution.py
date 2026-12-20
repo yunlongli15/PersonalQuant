@@ -3,7 +3,7 @@ from datetime import time
 from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR, ROUND_HALF_UP
 from math import isfinite
 
-from .policy import RISK_NAME
+from .policy import risk_name
 
 SELL_AT_LIMIT = "跌停不卖，保留退出意向"
 
@@ -120,7 +120,7 @@ def review(row, quote, now, execution_day, confirmed, risk):
             return "放弃", "只在 09:30–09:35 检查买入"
         if risk or not confirmed:
             return "放弃", risk or "未确认账户、隔夜公告及风险"
-        if not str(quote.get("name") or "").strip() or RISK_NAME.search(quote["name"].strip()):
+        if not str(quote.get("name") or "").strip() or risk_name(quote["name"]):
             return "放弃", "证券名称缺失或出现风险标识"
         if quote.get("prev_close") != row["current_price"]:
             return "放弃", "除权或前收口径不一致"

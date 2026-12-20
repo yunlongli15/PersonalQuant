@@ -81,11 +81,10 @@ def build_universe(
                 [missing],
             )
             fb_map = {r["symbol"]: pd.Timestamp(r["d"]) for _, r in fb.iterrows()}
-            proxy = pd.Series(
-                {s: fb_map.get(s) is not None and fb_map[s] <= cutoff
-                 for s in missing}
-            )
-            sec = sec[age_ok | proxy.reindex(sec.index, fill_value=False)]
+            # The security frame has a numeric row index. Align by ticker,
+            # otherwise every missing-list-date security silently disappears.
+            proxy = sec["symbol"].map(fb_map)
+            sec = sec[age_ok | (no_list & proxy.notna() & (proxy <= cutoff))]
         else:
             sec = sec[age_ok]
 

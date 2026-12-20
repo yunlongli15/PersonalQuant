@@ -1,0 +1,2116 @@
+{
+  "results": {
+    "now/open/base": {
+      "history": {
+        "start": 66000.0,
+        "end": 75908.0143786109,
+        "net": 0.15012142997895306,
+        "max_drawdown": -0.06324085791517797,
+        "fees": 8191.64,
+        "buys": 337,
+        "sells": 335,
+        "next_day_sells": 301,
+        "reasons": {
+          "stop": 36,
+          "rebalance": 211,
+          "take": 88
+        },
+        "median_age": 1.0,
+        "turnover": 96.30875233906985,
+        "exposure": 0.10338246971977617,
+        "held_at_end": 2,
+        "entry_dates": 189
+      },
+      "2024": {
+        "start": 66000.0,
+        "end": 73138.20901055634,
+        "net": 0.10815468197812628,
+        "max_drawdown": -0.041450080742592266,
+        "fees": 3490.1,
+        "buys": 149,
+        "sells": 149,
+        "next_day_sells": 132,
+        "reasons": {
+          "stop": 11,
+          "rebalance": 98,
+          "take": 40
+        },
+        "median_age": 1.0,
+        "turnover": 39.82167134864479,
+        "exposure": 0.09185189333271475,
+        "held_at_end": 0,
+        "entry_dates": 82
+      },
+      "2025": {
+        "start": 73138.20901055634,
+        "end": 75908.0143786109,
+        "net": 0.03787083940836977,
+        "max_drawdown": -0.06324085791517797,
+        "fees": 4701.54,
+        "buys": 188,
+        "sells": 186,
+        "next_day_sells": 169,
+        "reasons": {
+          "rebalance": 113,
+          "take": 48,
+          "stop": 25
+        },
+        "median_age": 1.0,
+        "turnover": 50.974003818304546,
+        "exposure": 0.11481814424356959,
+        "held_at_end": 2,
+        "entry_dates": 107
+      },
+      "2026": {
+        "start": 75908.0143786109,
+        "end": 82197.3775075206,
+        "net": 0.08285506056764813,
+        "max_drawdown": -0.04300726777270503,
+        "fees": 2709.35,
+        "buys": 103,
+        "sells": 105,
+        "next_day_sells": 97,
+        "reasons": {
+          "rebalance": 63,
+          "take": 25,
+          "stop": 17
+        },
+        "median_age": 1.0,
+        "turnover": 28.834250652532525,
+        "exposure": 0.0648791634900923,
+        "held_at_end": 0,
+        "entry_dates": 64
+      },
+      "all": {
+        "start": 66000.0,
+        "end": 82197.3775075206,
+        "net": 0.24541481072000915,
+        "max_drawdown": -0.06418427861131148,
+        "fees": 10900.99,
+        "buys": 440,
+        "sells": 440,
+        "next_day_sells": 398,
+        "reasons": {
+          "stop": 53,
+          "rebalance": 274,
+          "take": 113
+        },
+        "median_age": 1.0,
+        "turnover": 129.47164193193214,
+        "exposure": 0.09087023770929313,
+        "held_at_end": 0,
+        "entry_dates": 253
+      }
+    },
+    "now/open/cost": {
+      "history": {
+        "start": 66000.0,
+        "end": 71578.87603134004,
+        "net": 0.08452842471727329,
+        "max_drawdown": -0.056501832967707055,
+        "fees": 14011.11,
+        "buys": 338,
+        "sells": 336,
+        "next_day_sells": 301,
+        "reasons": {
+          "stop": 37,
+          "rebalance": 221,
+          "take": 78
+        },
+        "median_age": 1.0,
+        "turnover": 91.59745433380819,
+        "exposure": 0.10256344815433056,
+        "held_at_end": 2,
+        "entry_dates": 189
+      },
+      "2024": {
+        "start": 66000.0,
+        "end": 69823.9539226958,
+        "net": 0.05793869579842115,
+        "max_drawdown": -0.04675213944417078,
+        "fees": 6029.94,
+        "buys": 150,
+        "sells": 150,
+        "next_day_sells": 134,
+        "reasons": {
+          "stop": 14,
+          "rebalance": 99,
+          "take": 37
+        },
+        "median_age": 1.0,
+        "turnover": 38.97648324125297,
+        "exposure": 0.09098976116702043,
+        "held_at_end": 0,
+        "entry_dates": 84
+      },
+      "2025": {
+        "start": 69823.9539226958,
+        "end": 71578.87603134004,
+        "net": 0.02513352524532153,
+        "max_drawdown": -0.056501832967707055,
+        "fees": 7981.17,
+        "buys": 188,
+        "sells": 186,
+        "next_day_sells": 167,
+        "reasons": {
+          "rebalance": 122,
+          "take": 41,
+          "stop": 23
+        },
+        "median_age": 1.0,
+        "turnover": 49.739149632713286,
+        "exposure": 0.11404187845861756,
+        "held_at_end": 2,
+        "entry_dates": 105
+      },
+      "2026": {
+        "start": 71578.87603134004,
+        "end": 75075.13575248304,
+        "net": 0.04884485360753921,
+        "max_drawdown": -0.04269504765882515,
+        "fees": 4503.46,
+        "buys": 102,
+        "sells": 104,
+        "next_day_sells": 95,
+        "reasons": {
+          "rebalance": 65,
+          "take": 22,
+          "stop": 17
+        },
+        "median_age": 1.0,
+        "turnover": 27.52711175373084,
+        "exposure": 0.06362461062309434,
+        "held_at_end": 0,
+        "entry_dates": 64
+      },
+      "all": {
+        "start": 66000.0,
+        "end": 75075.13575248304,
+        "net": 0.13750205685580363,
+        "max_drawdown": -0.05865276634929928,
+        "fees": 18514.57,
+        "buys": 440,
+        "sells": 440,
+        "next_day_sells": 396,
+        "reasons": {
+          "stop": 54,
+          "rebalance": 286,
+          "take": 100
+        },
+        "median_age": 1.0,
+        "turnover": 121.45138948109823,
+        "exposure": 0.08990968365673217,
+        "held_at_end": 0,
+        "entry_dates": 253
+      }
+    },
+    "two/open/base": {
+      "history": {
+        "start": 66000.0,
+        "end": 71476.99475311262,
+        "net": 0.08298476898655482,
+        "max_drawdown": -0.07037714135400797,
+        "fees": 7063.02,
+        "buys": 296,
+        "sells": 294,
+        "next_day_sells": 196,
+        "reasons": {
+          "stop": 65,
+          "take": 119,
+          "rebalance": 110
+        },
+        "median_age": 1.0,
+        "turnover": 82.01030325383503,
+        "exposure": 0.116412257362463,
+        "held_at_end": 2,
+        "entry_dates": 178
+      },
+      "2024": {
+        "start": 66000.0,
+        "end": 71968.25172946155,
+        "net": 0.09042805650699326,
+        "max_drawdown": -0.04258209543544256,
+        "fees": 3074.26,
+        "buys": 133,
+        "sells": 133,
+        "next_day_sells": 93,
+        "reasons": {
+          "stop": 26,
+          "take": 59,
+          "rebalance": 48
+        },
+        "median_age": 1.0,
+        "turnover": 34.72973502620396,
+        "exposure": 0.09967414376155766,
+        "held_at_end": 0,
+        "entry_dates": 74
+      },
+      "2025": {
+        "start": 71968.25172946155,
+        "end": 71476.99475311262,
+        "net": -0.0068260234831829525,
+        "max_drawdown": -0.07037714135400797,
+        "fees": 3988.76,
+        "buys": 163,
+        "sells": 161,
+        "next_day_sells": 103,
+        "reasons": {
+          "rebalance": 62,
+          "take": 60,
+          "stop": 39
+        },
+        "median_age": 1.0,
+        "turnover": 43.359640230724246,
+        "exposure": 0.13301260871150902,
+        "held_at_end": 2,
+        "entry_dates": 104
+      },
+      "2026": {
+        "start": 71476.99475311262,
+        "end": 74289.8844624399,
+        "net": 0.03935377696059028,
+        "max_drawdown": -0.04348847154782032,
+        "fees": 2355.12,
+        "buys": 94,
+        "sells": 96,
+        "next_day_sells": 68,
+        "reasons": {
+          "rebalance": 31,
+          "stop": 30,
+          "take": 35
+        },
+        "median_age": 1.0,
+        "turnover": 25.775818024709228,
+        "exposure": 0.07232841361264504,
+        "held_at_end": 0,
+        "entry_dates": 66
+      },
+      "all": {
+        "start": 66000.0,
+        "end": 74289.8844624399,
+        "net": 0.12560431003696837,
+        "max_drawdown": -0.08137166169973442,
+        "fees": 9418.14,
+        "buys": 390,
+        "sells": 390,
+        "next_day_sells": 264,
+        "reasons": {
+          "stop": 95,
+          "take": 154,
+          "rebalance": 141
+        },
+        "median_age": 1.0,
+        "turnover": 109.92512158276425,
+        "exposure": 0.10208654523734782,
+        "held_at_end": 0,
+        "entry_dates": 244
+      }
+    },
+    "two/open/cost": {
+      "history": {
+        "start": 66000.0,
+        "end": 63454.10509215146,
+        "net": -0.03857416527043245,
+        "max_drawdown": -0.10570860452546438,
+        "fees": 11813.48,
+        "buys": 296,
+        "sells": 294,
+        "next_day_sells": 191,
+        "reasons": {
+          "stop": 76,
+          "take": 106,
+          "rebalance": 112
+        },
+        "median_age": 1.0,
+        "turnover": 76.31638765291139,
+        "exposure": 0.11731715244107709,
+        "held_at_end": 2,
+        "entry_dates": 181
+      },
+      "2024": {
+        "start": 66000.0,
+        "end": 67020.77703675248,
+        "net": 0.015466318738673879,
+        "max_drawdown": -0.06865976553663566,
+        "fees": 5322.05,
+        "buys": 135,
+        "sells": 135,
+        "next_day_sells": 94,
+        "reasons": {
+          "stop": 33,
+          "take": 53,
+          "rebalance": 49
+        },
+        "median_age": 1.0,
+        "turnover": 34.18131556116291,
+        "exposure": 0.1001943170061828,
+        "held_at_end": 0,
+        "entry_dates": 78
+      },
+      "2025": {
+        "start": 67020.77703675248,
+        "end": 63454.10509215146,
+        "net": -0.05321740663563401,
+        "max_drawdown": -0.10570860452546438,
+        "fees": 6491.43,
+        "buys": 161,
+        "sells": 159,
+        "next_day_sells": 97,
+        "reasons": {
+          "rebalance": 63,
+          "take": 53,
+          "stop": 43
+        },
+        "median_age": 1.0,
+        "turnover": 41.49332313068254,
+        "exposure": 0.13429905918926444,
+        "held_at_end": 2,
+        "entry_dates": 103
+      },
+      "2026": {
+        "start": 63454.10509215146,
+        "end": 65137.21945847824,
+        "net": 0.02652490904855509,
+        "max_drawdown": -0.044875375446388976,
+        "fees": 3706.62,
+        "buys": 93,
+        "sells": 95,
+        "next_day_sells": 67,
+        "reasons": {
+          "rebalance": 30,
+          "stop": 30,
+          "take": 35
+        },
+        "median_age": 1.0,
+        "turnover": 24.728041347168976,
+        "exposure": 0.07018721408882828,
+        "held_at_end": 0,
+        "entry_dates": 65
+      },
+      "all": {
+        "start": 66000.0,
+        "end": 65137.21945847824,
+        "net": -0.013072432447299387,
+        "max_drawdown": -0.12014974589654637,
+        "fees": 15520.1,
+        "buys": 389,
+        "sells": 389,
+        "next_day_sells": 258,
+        "reasons": {
+          "stop": 106,
+          "take": 141,
+          "rebalance": 142
+        },
+        "median_age": 1.0,
+        "turnover": 100.09056544634058,
+        "exposure": 0.10200156577988605,
+        "held_at_end": 0,
+        "entry_dates": 246
+      }
+    },
+    "wide/open/base": {
+      "history": {
+        "start": 66000.0,
+        "end": 71247.66173560322,
+        "net": 0.07951002629701853,
+        "max_drawdown": -0.05439284981728887,
+        "fees": 7785.37,
+        "buys": 325,
+        "sells": 323,
+        "next_day_sells": 273,
+        "reasons": {
+          "stop": 47,
+          "rebalance": 181,
+          "take": 95
+        },
+        "median_age": 1.0,
+        "turnover": 90.62504593538792,
+        "exposure": 0.10626347787695646,
+        "held_at_end": 2,
+        "entry_dates": 189
+      },
+      "2024": {
+        "start": 66000.0,
+        "end": 72555.37168195155,
+        "net": 0.09932381336290241,
+        "max_drawdown": -0.04129314909634174,
+        "fees": 3452.09,
+        "buys": 147,
+        "sells": 147,
+        "next_day_sells": 126,
+        "reasons": {
+          "stop": 13,
+          "rebalance": 87,
+          "take": 47
+        },
+        "median_age": 1.0,
+        "turnover": 39.46544638912048,
+        "exposure": 0.09330133829701066,
+        "held_at_end": 0,
+        "entry_dates": 82
+      },
+      "2025": {
+        "start": 72555.37168195155,
+        "end": 71247.66173560322,
+        "net": -0.018023613083821166,
+        "max_drawdown": -0.05439284981728887,
+        "fees": 4333.28,
+        "buys": 178,
+        "sells": 176,
+        "next_day_sells": 147,
+        "reasons": {
+          "rebalance": 94,
+          "take": 48,
+          "stop": 34
+        },
+        "median_age": 1.0,
+        "turnover": 46.537334063352034,
+        "exposure": 0.11911893318052412,
+        "held_at_end": 2,
+        "entry_dates": 107
+      },
+      "2026": {
+        "start": 71247.66173560322,
+        "end": 75342.44713763698,
+        "net": 0.05747255842906562,
+        "max_drawdown": -0.04473913642926475,
+        "fees": 2451.21,
+        "buys": 98,
+        "sells": 100,
+        "next_day_sells": 88,
+        "reasons": {
+          "rebalance": 44,
+          "take": 31,
+          "stop": 25
+        },
+        "median_age": 1.0,
+        "turnover": 26.888236732753377,
+        "exposure": 0.06466299826269037,
+        "held_at_end": 0,
+        "entry_dates": 64
+      },
+      "all": {
+        "start": 66000.0,
+        "end": 75342.44713763698,
+        "net": 0.14155222935813594,
+        "max_drawdown": -0.05764180251161288,
+        "fees": 10236.58,
+        "buys": 423,
+        "sells": 423,
+        "next_day_sells": 361,
+        "reasons": {
+          "stop": 72,
+          "rebalance": 225,
+          "take": 126
+        },
+        "median_age": 1.0,
+        "turnover": 119.65116707784298,
+        "exposure": 0.09274477250718799,
+        "held_at_end": 0,
+        "entry_dates": 253
+      }
+    },
+    "wide/open/cost": {
+      "history": {
+        "start": 66000.0,
+        "end": 63845.12978627343,
+        "net": -0.03264954869282688,
+        "max_drawdown": -0.08672265336915574,
+        "fees": 12931.36,
+        "buys": 323,
+        "sells": 321,
+        "next_day_sells": 268,
+        "reasons": {
+          "stop": 52,
+          "rebalance": 190,
+          "take": 79
+        },
+        "median_age": 1.0,
+        "turnover": 83.61237105736778,
+        "exposure": 0.10498526611555285,
+        "held_at_end": 2,
+        "entry_dates": 191
+      },
+      "2024": {
+        "start": 66000.0,
+        "end": 67813.79525678288,
+        "net": 0.027481746314891975,
+        "max_drawdown": -0.04667337280173289,
+        "fees": 5890.59,
+        "buys": 147,
+        "sells": 147,
+        "next_day_sells": 126,
+        "reasons": {
+          "stop": 17,
+          "rebalance": 90,
+          "take": 40
+        },
+        "median_age": 1.0,
+        "turnover": 38.03967250389065,
+        "exposure": 0.0923624901721822,
+        "held_at_end": 0,
+        "entry_dates": 85
+      },
+      "2025": {
+        "start": 67813.79525678288,
+        "end": 63845.12978627343,
+        "net": -0.058522981282521425,
+        "max_drawdown": -0.08177381597826816,
+        "fees": 7040.77,
+        "buys": 176,
+        "sells": 174,
+        "next_day_sells": 142,
+        "reasons": {
+          "rebalance": 100,
+          "take": 39,
+          "stop": 35
+        },
+        "median_age": 1.0,
+        "turnover": 44.3537792441818,
+        "exposure": 0.11750415089889575,
+        "held_at_end": 2,
+        "entry_dates": 106
+      },
+      "2026": {
+        "start": 63845.12978627343,
+        "end": 67213.85191997774,
+        "net": 0.05276396406399941,
+        "max_drawdown": -0.04295644320822323,
+        "fees": 4017.7599999999998,
+        "buys": 98,
+        "sells": 100,
+        "next_day_sells": 88,
+        "reasons": {
+          "rebalance": 44,
+          "take": 30,
+          "stop": 26
+        },
+        "median_age": 1.0,
+        "turnover": 26.895747379354386,
+        "exposure": 0.06439355003194262,
+        "held_at_end": 0,
+        "entry_dates": 65
+      },
+      "all": {
+        "start": 66000.0,
+        "end": 67213.85191997774,
+        "net": 0.018391695757238535,
+        "max_drawdown": -0.08793337760881514,
+        "fees": 16949.12,
+        "buys": 421,
+        "sells": 421,
+        "next_day_sells": 356,
+        "reasons": {
+          "stop": 78,
+          "rebalance": 234,
+          "take": 109
+        },
+        "median_age": 1.0,
+        "turnover": 109.62998442302997,
+        "exposure": 0.09179437372018161,
+        "held_at_end": 0,
+        "entry_dates": 256
+      }
+    },
+    "none/open/base": {
+      "history": {
+        "start": 66000.0,
+        "end": 74707.89027814975,
+        "net": 0.1319377314871173,
+        "max_drawdown": -0.04985941141073169,
+        "fees": 6283.18,
+        "buys": 261,
+        "sells": 259,
+        "next_day_sells": 178,
+        "reasons": {
+          "stop": 72,
+          "take": 131,
+          "rebalance": 56
+        },
+        "median_age": 1.0,
+        "turnover": 73.42847076179015,
+        "exposure": 0.1304307749399953,
+        "held_at_end": 2,
+        "entry_dates": 164
+      },
+      "2024": {
+        "start": 66000.0,
+        "end": 71772.17619128204,
+        "net": 0.08745721501942483,
+        "max_drawdown": -0.042498073546047954,
+        "fees": 2697.43,
+        "buys": 116,
+        "sells": 116,
+        "next_day_sells": 82,
+        "reasons": {
+          "stop": 27,
+          "take": 59,
+          "rebalance": 30
+        },
+        "median_age": 1.0,
+        "turnover": 30.609206154413364,
+        "exposure": 0.1123929813985007,
+        "held_at_end": 0,
+        "entry_dates": 68
+      },
+      "2025": {
+        "start": 71772.17619128204,
+        "end": 74707.89027814975,
+        "net": 0.040903233574019815,
+        "max_drawdown": -0.04985941141073169,
+        "fees": 3585.75,
+        "buys": 145,
+        "sells": 143,
+        "next_day_sells": 96,
+        "reasons": {
+          "rebalance": 26,
+          "take": 72,
+          "stop": 45
+        },
+        "median_age": 1.0,
+        "turnover": 39.37558555497921,
+        "exposure": 0.1483201092753871,
+        "held_at_end": 2,
+        "entry_dates": 96
+      },
+      "2026": {
+        "start": 74707.89027814975,
+        "end": 77800.91320992442,
+        "net": 0.04140155638526055,
+        "max_drawdown": -0.0477757502617846,
+        "fees": 2236.04,
+        "buys": 88,
+        "sells": 89,
+        "next_day_sells": 62,
+        "reasons": {
+          "stop": 33,
+          "take": 42,
+          "rebalance": 14
+        },
+        "median_age": 1.0,
+        "turnover": 23.758138001152158,
+        "exposure": 0.07948445910773708,
+        "held_at_end": 1,
+        "entry_dates": 63
+      },
+      "all": {
+        "start": 66000.0,
+        "end": 77800.91320992442,
+        "net": 0.17880171530188504,
+        "max_drawdown": -0.06129436221808582,
+        "fees": 8519.22,
+        "buys": 349,
+        "sells": 348,
+        "next_day_sells": 240,
+        "reasons": {
+          "stop": 105,
+          "take": 173,
+          "rebalance": 70
+        },
+        "median_age": 1.0,
+        "turnover": 100.32120359517221,
+        "exposure": 0.1138749986653563,
+        "held_at_end": 1,
+        "entry_dates": 227
+      }
+    },
+    "none/open/cost": {
+      "history": {
+        "start": 66000.0,
+        "end": 65929.59101188843,
+        "net": -0.0010668028501752413,
+        "max_drawdown": -0.09112021212229415,
+        "fees": 10589.6,
+        "buys": 262,
+        "sells": 260,
+        "next_day_sells": 174,
+        "reasons": {
+          "stop": 84,
+          "take": 121,
+          "rebalance": 55
+        },
+        "median_age": 1.0,
+        "turnover": 68.70501804563467,
+        "exposure": 0.1302637107578951,
+        "held_at_end": 2,
+        "entry_dates": 165
+      },
+      "2024": {
+        "start": 66000.0,
+        "end": 66531.90345509234,
+        "net": 0.008059143258974721,
+        "max_drawdown": -0.07030020065338438,
+        "fees": 4669.84,
+        "buys": 118,
+        "sells": 118,
+        "next_day_sells": 82,
+        "reasons": {
+          "stop": 33,
+          "take": 54,
+          "rebalance": 31
+        },
+        "median_age": 1.0,
+        "turnover": 30.032874900834734,
+        "exposure": 0.1140598171899469,
+        "held_at_end": 0,
+        "entry_dates": 72
+      },
+      "2025": {
+        "start": 66531.90345509234,
+        "end": 65929.59101188843,
+        "net": -0.009052986791674322,
+        "max_drawdown": -0.09112021212229415,
+        "fees": 5919.76,
+        "buys": 144,
+        "sells": 142,
+        "next_day_sells": 92,
+        "reasons": {
+          "rebalance": 24,
+          "take": 67,
+          "stop": 51
+        },
+        "median_age": 1.0,
+        "turnover": 38.36297046994285,
+        "exposure": 0.14633423894668324,
+        "held_at_end": 2,
+        "entry_dates": 93
+      },
+      "2026": {
+        "start": 65929.59101188843,
+        "end": 68248.97371285256,
+        "net": 0.03517969193144088,
+        "max_drawdown": -0.04659617204033495,
+        "fees": 3619.49,
+        "buys": 87,
+        "sells": 88,
+        "next_day_sells": 61,
+        "reasons": {
+          "stop": 33,
+          "take": 40,
+          "rebalance": 15
+        },
+        "median_age": 1.0,
+        "turnover": 23.627720356821413,
+        "exposure": 0.07970924968701769,
+        "held_at_end": 1,
+        "entry_dates": 63
+      },
+      "all": {
+        "start": 66000.0,
+        "end": 68248.97371285256,
+        "net": 0.03407535928564487,
+        "max_drawdown": -0.10112668207541076,
+        "fees": 14209.09,
+        "buys": 349,
+        "sells": 348,
+        "next_day_sells": 235,
+        "reasons": {
+          "stop": 117,
+          "take": 161,
+          "rebalance": 70
+        },
+        "median_age": 1.0,
+        "turnover": 92.3075322830363,
+        "exposure": 0.11383527361770761,
+        "held_at_end": 1,
+        "entry_dates": 228
+      }
+    },
+    "now/close_limit/base": {
+      "history": {
+        "start": 66000.0,
+        "end": 61337.91821890142,
+        "net": -0.07063760274391795,
+        "max_drawdown": -0.07467445992247401,
+        "fees": 5753.36,
+        "buys": 256,
+        "sells": 255,
+        "next_day_sells": 210,
+        "reasons": {
+          "rebalance": 221,
+          "take": 25,
+          "stop": 9
+        },
+        "median_age": 1.0,
+        "turnover": 63.79773148816518,
+        "exposure": 0.08395876130282942,
+        "held_at_end": 1,
+        "entry_dates": 168
+      },
+      "2024": {
+        "start": 66000.0,
+        "end": 63829.89729167542,
+        "net": -0.03288034406552387,
+        "max_drawdown": -0.04168895304054665,
+        "fees": 2547.93,
+        "buys": 112,
+        "sells": 112,
+        "next_day_sells": 94,
+        "reasons": {
+          "rebalance": 100,
+          "take": 8,
+          "stop": 4
+        },
+        "median_age": 1.0,
+        "turnover": 28.465845868055688,
+        "exposure": 0.07314717093423766,
+        "held_at_end": 0,
+        "entry_dates": 73
+      },
+      "2025": {
+        "start": 63829.89729167542,
+        "end": 61337.91821890142,
+        "net": -0.03904093815765863,
+        "max_drawdown": -0.04901284537921824,
+        "fees": 3205.43,
+        "buys": 144,
+        "sells": 143,
+        "next_day_sells": 116,
+        "reasons": {
+          "rebalance": 121,
+          "take": 17,
+          "stop": 5
+        },
+        "median_age": 1.0,
+        "turnover": 36.53310673948631,
+        "exposure": 0.09468136738855214,
+        "held_at_end": 1,
+        "entry_dates": 95
+      },
+      "2026": {
+        "start": 61337.91821890142,
+        "end": 58186.152836095775,
+        "net": -0.051383637957155504,
+        "max_drawdown": -0.05378990347780599,
+        "fees": 1568.77,
+        "buys": 73,
+        "sells": 73,
+        "next_day_sells": 60,
+        "reasons": {
+          "rebalance": 61,
+          "take": 5,
+          "stop": 7
+        },
+        "median_age": 1.0,
+        "turnover": 17.991555929095295,
+        "exposure": 0.05191853879328661,
+        "held_at_end": 1,
+        "entry_dates": 57
+      },
+      "all": {
+        "start": 66000.0,
+        "end": 58186.152836095775,
+        "net": -0.11839162369551859,
+        "max_drawdown": -0.12222105246632697,
+        "fees": 7322.13,
+        "buys": 329,
+        "sells": 328,
+        "next_day_sells": 270,
+        "reasons": {
+          "rebalance": 282,
+          "take": 30,
+          "stop": 16
+        },
+        "median_age": 1.0,
+        "turnover": 80.51840703679606,
+        "exposure": 0.07354680614979808,
+        "held_at_end": 1,
+        "entry_dates": 225
+      }
+    },
+    "now/close_limit/cost": {
+      "history": {
+        "start": 66000.0,
+        "end": 57627.424471197475,
+        "net": -0.1268572049818565,
+        "max_drawdown": -0.12746450374656193,
+        "fees": 9665.0,
+        "buys": 256,
+        "sells": 255,
+        "next_day_sells": 209,
+        "reasons": {
+          "rebalance": 221,
+          "take": 24,
+          "stop": 10
+        },
+        "median_age": 1.0,
+        "turnover": 61.2236579465333,
+        "exposure": 0.08280102252905046,
+        "held_at_end": 1,
+        "entry_dates": 167
+      },
+      "2024": {
+        "start": 66000.0,
+        "end": 62275.83097232661,
+        "net": -0.05642680344959683,
+        "max_drawdown": -0.060158320905999485,
+        "fees": 4354.89,
+        "buys": 112,
+        "sells": 112,
+        "next_day_sells": 93,
+        "reasons": {
+          "rebalance": 100,
+          "take": 8,
+          "stop": 4
+        },
+        "median_age": 1.0,
+        "turnover": 27.84710183291404,
+        "exposure": 0.07267631750138133,
+        "held_at_end": 0,
+        "entry_dates": 73
+      },
+      "2025": {
+        "start": 62275.83097232661,
+        "end": 57627.424471197475,
+        "net": -0.07464222361311779,
+        "max_drawdown": -0.08171078487686467,
+        "fees": 5310.11,
+        "buys": 144,
+        "sells": 143,
+        "next_day_sells": 116,
+        "reasons": {
+          "rebalance": 121,
+          "take": 16,
+          "stop": 6
+        },
+        "median_age": 1.0,
+        "turnover": 35.37251400913058,
+        "exposure": 0.09284239665114205,
+        "held_at_end": 1,
+        "entry_dates": 94
+      },
+      "2026": {
+        "start": 57627.424471197475,
+        "end": 53004.73738909102,
+        "net": -0.08021679130249704,
+        "max_drawdown": -0.08150354461054421,
+        "fees": 2554.2,
+        "buys": 75,
+        "sells": 75,
+        "next_day_sells": 61,
+        "reasons": {
+          "rebalance": 63,
+          "take": 4,
+          "stop": 8
+        },
+        "median_age": 1.0,
+        "turnover": 17.788528706895303,
+        "exposure": 0.05144080583571765,
+        "held_at_end": 1,
+        "entry_dates": 58
+      },
+      "all": {
+        "start": 66000.0,
+        "end": 53004.73738909102,
+        "net": -0.1968979183471058,
+        "max_drawdown": -0.19745650155354466,
+        "fees": 12219.2,
+        "buys": 331,
+        "sells": 330,
+        "next_day_sells": 270,
+        "reasons": {
+          "rebalance": 284,
+          "take": 28,
+          "stop": 18
+        },
+        "median_age": 1.0,
+        "turnover": 76.75558362093234,
+        "exposure": 0.0726100455561822,
+        "held_at_end": 1,
+        "entry_dates": 225
+      }
+    },
+    "now/close_only/base": {
+      "history": {
+        "start": 66000.0,
+        "end": 62694.53346781404,
+        "net": -0.05008282624524174,
+        "max_drawdown": -0.05995758900603165,
+        "fees": 4533.16,
+        "buys": 202,
+        "sells": 202,
+        "next_day_sells": 166,
+        "reasons": {
+          "rebalance": 167,
+          "take": 25,
+          "stop": 10
+        },
+        "median_age": 1.0,
+        "turnover": 50.097571113148696,
+        "exposure": 0.06631671218913696,
+        "held_at_end": 0,
+        "entry_dates": 147
+      },
+      "2024": {
+        "start": 66000.0,
+        "end": 64859.64097427175,
+        "net": -0.017278167056488658,
+        "max_drawdown": -0.02445201295412036,
+        "fees": 1882.6,
+        "buys": 83,
+        "sells": 83,
+        "next_day_sells": 67,
+        "reasons": {
+          "rebalance": 70,
+          "take": 10,
+          "stop": 3
+        },
+        "median_age": 1.0,
+        "turnover": 20.982094560216236,
+        "exposure": 0.056595069355153765,
+        "held_at_end": 0,
+        "entry_dates": 60
+      },
+      "2025": {
+        "start": 64859.64097427175,
+        "end": 62694.53346781404,
+        "net": -0.03338142909728026,
+        "max_drawdown": -0.04539815214560361,
+        "fees": 2650.56,
+        "buys": 119,
+        "sells": 119,
+        "next_day_sells": 99,
+        "reasons": {
+          "rebalance": 97,
+          "take": 15,
+          "stop": 7
+        },
+        "median_age": 1.0,
+        "turnover": 29.62738343334036,
+        "exposure": 0.07595834150185281,
+        "held_at_end": 0,
+        "entry_dates": 87
+      },
+      "2026": {
+        "start": 62694.53346781404,
+        "end": 61802.20182764908,
+        "net": -0.01423300550793738,
+        "max_drawdown": -0.02799132432693552,
+        "fees": 1477.02,
+        "buys": 68,
+        "sells": 67,
+        "next_day_sells": 58,
+        "reasons": {
+          "rebalance": 55,
+          "take": 8,
+          "stop": 4
+        },
+        "median_age": 1.0,
+        "turnover": 16.875230260752808,
+        "exposure": 0.045907020762005216,
+        "held_at_end": 1,
+        "entry_dates": 53
+      },
+      "all": {
+        "start": 66000.0,
+        "end": 61802.20182764908,
+        "net": -0.06360300261137763,
+        "max_drawdown": -0.07807583517554784,
+        "fees": 6010.18,
+        "buys": 270,
+        "sells": 269,
+        "next_day_sells": 224,
+        "reasons": {
+          "rebalance": 222,
+          "take": 33,
+          "stop": 14
+        },
+        "median_age": 1.0,
+        "turnover": 66.12764214890377,
+        "exposure": 0.059684274110306156,
+        "held_at_end": 1,
+        "entry_dates": 200
+      }
+    },
+    "now/close_only/cost": {
+      "history": {
+        "start": 66000.0,
+        "end": 59957.25173507348,
+        "net": -0.09155679189282606,
+        "max_drawdown": -0.09860739420241349,
+        "fees": 7739.51,
+        "buys": 203,
+        "sells": 203,
+        "next_day_sells": 164,
+        "reasons": {
+          "rebalance": 171,
+          "take": 24,
+          "stop": 8
+        },
+        "median_age": 1.0,
+        "turnover": 49.14843578386475,
+        "exposure": 0.06775803614949583,
+        "held_at_end": 0,
+        "entry_dates": 145
+      },
+      "2024": {
+        "start": 66000.0,
+        "end": 63679.44127237926,
+        "net": -0.035159980721526374,
+        "max_drawdown": -0.040418651298895214,
+        "fees": 3296.06,
+        "buys": 84,
+        "sells": 84,
+        "next_day_sells": 67,
+        "reasons": {
+          "rebalance": 71,
+          "take": 10,
+          "stop": 3
+        },
+        "median_age": 1.0,
+        "turnover": 21.14120456473302,
+        "exposure": 0.057121364843808274,
+        "held_at_end": 0,
+        "entry_dates": 60
+      },
+      "2025": {
+        "start": 63679.44127237926,
+        "end": 59957.25173507348,
+        "net": -0.05845198172177235,
+        "max_drawdown": -0.06625427198561873,
+        "fees": 4443.45,
+        "buys": 119,
+        "sells": 119,
+        "next_day_sells": 97,
+        "reasons": {
+          "rebalance": 100,
+          "take": 14,
+          "stop": 5
+        },
+        "median_age": 1.0,
+        "turnover": 29.02784986061844,
+        "exposure": 0.07830716283538346,
+        "held_at_end": 0,
+        "entry_dates": 85
+      },
+      "2026": {
+        "start": 59957.25173507348,
+        "end": 57708.83645300815,
+        "net": -0.03750030591795883,
+        "max_drawdown": -0.046361320053949995,
+        "fees": 2447.58,
+        "buys": 68,
+        "sells": 67,
+        "next_day_sells": 55,
+        "reasons": {
+          "rebalance": 56,
+          "take": 6,
+          "stop": 5
+        },
+        "median_age": 1.0,
+        "turnover": 16.81189740270038,
+        "exposure": 0.047283392683316286,
+        "held_at_end": 1,
+        "entry_dates": 53
+      },
+      "all": {
+        "start": 66000.0,
+        "end": 57708.83645300815,
+        "net": -0.1256236901059371,
+        "max_drawdown": -0.1301132769882296,
+        "fees": 10187.09,
+        "buys": 271,
+        "sells": 270,
+        "next_day_sells": 219,
+        "reasons": {
+          "rebalance": 227,
+          "take": 30,
+          "stop": 13
+        },
+        "median_age": 1.0,
+        "turnover": 64.42108979474256,
+        "exposure": 0.06110449092268992,
+        "held_at_end": 1,
+        "entry_dates": 198
+      }
+    },
+    "now/close_band/base": {
+      "history": {
+        "start": 66000.0,
+        "end": 62902.97219199386,
+        "net": -0.046924663757668794,
+        "max_drawdown": -0.052937556482243964,
+        "fees": 4245.68,
+        "buys": 189,
+        "sells": 188,
+        "next_day_sells": 154,
+        "reasons": {
+          "rebalance": 158,
+          "take": 23,
+          "stop": 7
+        },
+        "median_age": 1.0,
+        "turnover": 47.098903821090815,
+        "exposure": 0.06238081480985216,
+        "held_at_end": 1,
+        "entry_dates": 142
+      },
+      "2024": {
+        "start": 66000.0,
+        "end": 64299.34983649674,
+        "net": -0.02576742671974641,
+        "max_drawdown": -0.03533500087575392,
+        "fees": 1767.76,
+        "buys": 78,
+        "sells": 78,
+        "next_day_sells": 62,
+        "reasons": {
+          "rebalance": 67,
+          "take": 8,
+          "stop": 3
+        },
+        "median_age": 1.0,
+        "turnover": 19.692804694492374,
+        "exposure": 0.05403497468881641,
+        "held_at_end": 0,
+        "entry_dates": 58
+      },
+      "2025": {
+        "start": 64299.34983649674,
+        "end": 62902.97219199386,
+        "net": -0.021716823701229515,
+        "max_drawdown": -0.030045831340368756,
+        "fees": 2477.92,
+        "buys": 111,
+        "sells": 110,
+        "next_day_sells": 92,
+        "reasons": {
+          "rebalance": 91,
+          "take": 15,
+          "stop": 4
+        },
+        "median_age": 1.0,
+        "turnover": 28.13096161866335,
+        "exposure": 0.07065796488873946,
+        "held_at_end": 1,
+        "entry_dates": 84
+      },
+      "2026": {
+        "start": 62902.97219199386,
+        "end": 61775.86202947104,
+        "net": -0.017918233801140993,
+        "max_drawdown": -0.027811134543351823,
+        "fees": 1200.68,
+        "buys": 54,
+        "sells": 55,
+        "next_day_sells": 46,
+        "reasons": {
+          "rebalance": 46,
+          "take": 5,
+          "stop": 4
+        },
+        "median_age": 1.0,
+        "turnover": 13.672335978218527,
+        "exposure": 0.037605758900487965,
+        "held_at_end": 0,
+        "entry_dates": 44
+      },
+      "all": {
+        "start": 66000.0,
+        "end": 61775.86202947104,
+        "net": -0.06400209046256,
+        "max_drawdown": -0.07555822769127396,
+        "fees": 5446.36,
+        "buys": 243,
+        "sells": 243,
+        "next_day_sells": 200,
+        "reasons": {
+          "rebalance": 204,
+          "take": 28,
+          "stop": 11
+        },
+        "median_age": 1.0,
+        "turnover": 60.129670030749566,
+        "exposure": 0.05432978548365709,
+        "held_at_end": 0,
+        "entry_dates": 186
+      }
+    },
+    "now/close_band/cost": {
+      "history": {
+        "start": 66000.0,
+        "end": 60177.02798407688,
+        "net": -0.08822684872610786,
+        "max_drawdown": -0.0929084540409657,
+        "fees": 7236.74,
+        "buys": 189,
+        "sells": 188,
+        "next_day_sells": 151,
+        "reasons": {
+          "rebalance": 159,
+          "take": 22,
+          "stop": 7
+        },
+        "median_age": 1.0,
+        "turnover": 46.086769211879954,
+        "exposure": 0.06367421750991668,
+        "held_at_end": 1,
+        "entry_dates": 140
+      },
+      "2024": {
+        "start": 66000.0,
+        "end": 63149.44656899319,
+        "net": -0.043190203500103164,
+        "max_drawdown": -0.05139625378267876,
+        "fees": 3092.29,
+        "buys": 79,
+        "sells": 79,
+        "next_day_sells": 62,
+        "reasons": {
+          "rebalance": 67,
+          "take": 8,
+          "stop": 4
+        },
+        "median_age": 1.0,
+        "turnover": 19.81911722074232,
+        "exposure": 0.054447695091620445,
+        "held_at_end": 0,
+        "entry_dates": 58
+      },
+      "2025": {
+        "start": 63149.44656899319,
+        "end": 60177.02798407688,
+        "net": -0.047069590414681284,
+        "max_drawdown": -0.05320459036132552,
+        "fees": 4144.45,
+        "buys": 110,
+        "sells": 109,
+        "next_day_sells": 89,
+        "reasons": {
+          "rebalance": 92,
+          "take": 14,
+          "stop": 3
+        },
+        "median_age": 1.0,
+        "turnover": 27.453368566278538,
+        "exposure": 0.07282480147209525,
+        "held_at_end": 1,
+        "entry_dates": 82
+      },
+      "2026": {
+        "start": 60177.02798407688,
+        "end": 58050.88510606839,
+        "net": -0.035331470317395475,
+        "max_drawdown": -0.0429630157376073,
+        "fees": 2018.82,
+        "buys": 54,
+        "sells": 55,
+        "next_day_sells": 44,
+        "reasons": {
+          "rebalance": 46,
+          "take": 4,
+          "stop": 5
+        },
+        "median_age": 1.0,
+        "turnover": 13.897058481240983,
+        "exposure": 0.03936113436626534,
+        "held_at_end": 0,
+        "entry_dates": 44
+      },
+      "all": {
+        "start": 66000.0,
+        "end": 58050.88510606839,
+        "net": -0.12044113475653961,
+        "max_drawdown": -0.12495733207217763,
+        "fees": 9255.56,
+        "buys": 243,
+        "sells": 243,
+        "next_day_sells": 195,
+        "reasons": {
+          "rebalance": 205,
+          "take": 26,
+          "stop": 12
+        },
+        "median_age": 1.0,
+        "turnover": 58.75773401675861,
+        "exposure": 0.055773313224741286,
+        "held_at_end": 0,
+        "entry_dates": 184
+      }
+    },
+    "now/sell_close/base": {
+      "history": {
+        "start": 66000.0,
+        "end": 74565.0150065475,
+        "net": 0.1297729546446591,
+        "max_drawdown": -0.08381519806732962,
+        "fees": 8194.45,
+        "buys": 337,
+        "sells": 335,
+        "next_day_sells": 301,
+        "reasons": {
+          "stop": 67,
+          "rebalance": 136,
+          "take": 132
+        },
+        "median_age": 1.0,
+        "turnover": 96.37077977282647,
+        "exposure": 0.10323868400781695,
+        "held_at_end": 2,
+        "entry_dates": 189
+      },
+      "2024": {
+        "start": 66000.0,
+        "end": 73822.37411630311,
+        "net": 0.11852081994398644,
+        "max_drawdown": -0.05350757729302047,
+        "fees": 3492.42,
+        "buys": 149,
+        "sells": 149,
+        "next_day_sells": 132,
+        "reasons": {
+          "stop": 23,
+          "rebalance": 65,
+          "take": 61
+        },
+        "median_age": 1.0,
+        "turnover": 39.86525445630762,
+        "exposure": 0.09165985848139452,
+        "held_at_end": 0,
+        "entry_dates": 82
+      },
+      "2025": {
+        "start": 73822.37411630311,
+        "end": 74565.0150065475,
+        "net": 0.01005983482831918,
+        "max_drawdown": -0.08381519806732962,
+        "fees": 4702.03,
+        "buys": 188,
+        "sells": 186,
+        "next_day_sells": 169,
+        "reasons": {
+          "rebalance": 71,
+          "take": 71,
+          "stop": 44
+        },
+        "median_age": 1.0,
+        "turnover": 50.51808094135302,
+        "exposure": 0.11472221055871325,
+        "held_at_end": 2,
+        "entry_dates": 107
+      },
+      "2026": {
+        "start": 74565.0150065475,
+        "end": 82150.92407099581,
+        "net": 0.1017354997351263,
+        "max_drawdown": -0.04486176458263402,
+        "fees": 2699.3,
+        "buys": 103,
+        "sells": 105,
+        "next_day_sells": 97,
+        "reasons": {
+          "rebalance": 37,
+          "stop": 28,
+          "take": 40
+        },
+        "median_age": 1.0,
+        "turnover": 29.170318129399632,
+        "exposure": 0.06487057791106227,
+        "held_at_end": 0,
+        "entry_dates": 64
+      },
+      "all": {
+        "start": 66000.0,
+        "end": 82150.92407099581,
+        "net": 0.2447109707726638,
+        "max_drawdown": -0.08381519806732962,
+        "fees": 10893.75,
+        "buys": 440,
+        "sells": 440,
+        "next_day_sells": 398,
+        "reasons": {
+          "stop": 95,
+          "rebalance": 173,
+          "take": 172
+        },
+        "median_age": 1.0,
+        "turnover": 129.32661627380295,
+        "exposure": 0.09077038732644478,
+        "held_at_end": 0,
+        "entry_dates": 253
+      }
+    },
+    "now/sell_close/cost": {
+      "history": {
+        "start": 66000.0,
+        "end": 70888.69157877381,
+        "net": 0.07407108452687594,
+        "max_drawdown": -0.07998195681795328,
+        "fees": 14100.48,
+        "buys": 338,
+        "sells": 336,
+        "next_day_sells": 301,
+        "reasons": {
+          "stop": 70,
+          "rebalance": 144,
+          "take": 122
+        },
+        "median_age": 1.0,
+        "turnover": 92.36747229664809,
+        "exposure": 0.10268680651291999,
+        "held_at_end": 2,
+        "entry_dates": 189
+      },
+      "2024": {
+        "start": 66000.0,
+        "end": 70720.83456532401,
+        "net": 0.0715277964443033,
+        "max_drawdown": -0.05761257690813337,
+        "fees": 6031.26,
+        "buys": 150,
+        "sells": 150,
+        "next_day_sells": 134,
+        "reasons": {
+          "stop": 27,
+          "rebalance": 66,
+          "take": 57
+        },
+        "median_age": 1.0,
+        "turnover": 38.986031735838246,
+        "exposure": 0.09079634145916905,
+        "held_at_end": 0,
+        "entry_dates": 84
+      },
+      "2025": {
+        "start": 70720.83456532401,
+        "end": 70888.69157877381,
+        "net": 0.0023735157324076273,
+        "max_drawdown": -0.07998195681795328,
+        "fees": 8069.22,
+        "buys": 188,
+        "sells": 186,
+        "next_day_sells": 167,
+        "reasons": {
+          "rebalance": 78,
+          "take": 65,
+          "stop": 43
+        },
+        "median_age": 1.0,
+        "turnover": 49.818064205098345,
+        "exposure": 0.11447940765676354,
+        "held_at_end": 2,
+        "entry_dates": 105
+      },
+      "2026": {
+        "start": 70888.69157877381,
+        "end": 76495.94471287983,
+        "net": 0.07909940230558576,
+        "max_drawdown": -0.046174647349257136,
+        "fees": 4549.79,
+        "buys": 102,
+        "sells": 104,
+        "next_day_sells": 95,
+        "reasons": {
+          "rebalance": 37,
+          "stop": 27,
+          "take": 40
+        },
+        "median_age": 1.0,
+        "turnover": 28.16196770842752,
+        "exposure": 0.06404941227035169,
+        "held_at_end": 0,
+        "entry_dates": 64
+      },
+      "all": {
+        "start": 66000.0,
+        "end": 76495.94471287983,
+        "net": 0.15902946534666418,
+        "max_drawdown": -0.08000475208457702,
+        "fees": 18650.27,
+        "buys": 440,
+        "sells": 440,
+        "next_day_sells": 396,
+        "reasons": {
+          "stop": 97,
+          "rebalance": 181,
+          "take": 162
+        },
+        "median_age": 1.0,
+        "turnover": 122.6154274956497,
+        "exposure": 0.09013100057356377,
+        "held_at_end": 0,
+        "entry_dates": 253
+      }
+    },
+    "now/wide_open/base": {
+      "history": {
+        "start": 66000.0,
+        "end": 70502.30672320108,
+        "net": 0.06821676853334968,
+        "max_drawdown": -0.0759843187693624,
+        "fees": 8028.51,
+        "buys": 364,
+        "sells": 363,
+        "next_day_sells": 326,
+        "reasons": {
+          "stop": 44,
+          "rebalance": 223,
+          "take": 96
+        },
+        "median_age": 1.0,
+        "turnover": 87.56560328368487,
+        "exposure": 0.10233076382257857,
+        "held_at_end": 1,
+        "entry_dates": 188
+      },
+      "2024": {
+        "start": 66000.0,
+        "end": 68420.90299397043,
+        "net": 0.036680348393491435,
+        "max_drawdown": -0.04362478514709811,
+        "fees": 3519.65,
+        "buys": 160,
+        "sells": 160,
+        "next_day_sells": 142,
+        "reasons": {
+          "stop": 16,
+          "rebalance": 102,
+          "take": 42
+        },
+        "median_age": 1.0,
+        "turnover": 38.239947772635915,
+        "exposure": 0.09050572376737162,
+        "held_at_end": 0,
+        "entry_dates": 89
+      },
+      "2025": {
+        "start": 68420.90299397043,
+        "end": 70502.30672320108,
+        "net": 0.030420582572756594,
+        "max_drawdown": -0.06822468055811115,
+        "fees": 4508.86,
+        "buys": 204,
+        "sells": 203,
+        "next_day_sells": 184,
+        "reasons": {
+          "rebalance": 121,
+          "stop": 28,
+          "take": 54
+        },
+        "median_age": 1.0,
+        "turnover": 47.580390221042826,
+        "exposure": 0.11405847844523237,
+        "held_at_end": 1,
+        "entry_dates": 99
+      },
+      "2026": {
+        "start": 70502.30672320108,
+        "end": 72207.29363076045,
+        "net": 0.024183420185857507,
+        "max_drawdown": -0.05253944160828461,
+        "fees": 2850.5,
+        "buys": 124,
+        "sells": 124,
+        "next_day_sells": 113,
+        "reasons": {
+          "rebalance": 69,
+          "take": 31,
+          "stop": 24
+        },
+        "median_age": 1.0,
+        "turnover": 30.037364525133476,
+        "exposure": 0.06928333760452936,
+        "held_at_end": 1,
+        "entry_dates": 68
+      },
+      "all": {
+        "start": 66000.0,
+        "end": 72207.29363076045,
+        "net": 0.09404990349637044,
+        "max_drawdown": -0.0759843187693624,
+        "fees": 10879.01,
+        "buys": 488,
+        "sells": 487,
+        "next_day_sells": 439,
+        "reasons": {
+          "stop": 68,
+          "rebalance": 292,
+          "take": 127
+        },
+        "median_age": 1.0,
+        "turnover": 119.65201975198123,
+        "exposure": 0.09159150258296146,
+        "held_at_end": 1,
+        "entry_dates": 256
+      }
+    },
+    "now/wide_open/cost": {
+      "history": {
+        "start": 66000.0,
+        "end": 66412.32653855873,
+        "net": 0.006247371796344492,
+        "max_drawdown": -0.09647829984845147,
+        "fees": 13276.8,
+        "buys": 364,
+        "sells": 363,
+        "next_day_sells": 323,
+        "reasons": {
+          "stop": 47,
+          "rebalance": 229,
+          "take": 87
+        },
+        "median_age": 1.0,
+        "turnover": 82.9930928263418,
+        "exposure": 0.10209823722176531,
+        "held_at_end": 1,
+        "entry_dates": 187
+      },
+      "2024": {
+        "start": 66000.0,
+        "end": 65563.2593555274,
+        "net": -0.006617282492008991,
+        "max_drawdown": -0.0670291849107727,
+        "fees": 5965.49,
+        "buys": 161,
+        "sells": 161,
+        "next_day_sells": 144,
+        "reasons": {
+          "stop": 19,
+          "rebalance": 103,
+          "take": 39
+        },
+        "median_age": 1.0,
+        "turnover": 37.483859838720115,
+        "exposure": 0.08961152722618798,
+        "held_at_end": 0,
+        "entry_dates": 89
+      },
+      "2025": {
+        "start": 65563.2593555274,
+        "end": 66412.32653855873,
+        "net": 0.012950350415422696,
+        "max_drawdown": -0.07990465498421062,
+        "fees": 7311.31,
+        "buys": 203,
+        "sells": 202,
+        "next_day_sells": 179,
+        "reasons": {
+          "rebalance": 126,
+          "stop": 28,
+          "take": 48
+        },
+        "median_age": 1.0,
+        "turnover": 45.8123864906635,
+        "exposure": 0.11448217594165888,
+        "held_at_end": 1,
+        "entry_dates": 98
+      },
+      "2026": {
+        "start": 66412.32653855873,
+        "end": 65354.905823431785,
+        "net": -0.01592205498949073,
+        "max_drawdown": -0.05838343592386874,
+        "fees": 4580.51,
+        "buys": 124,
+        "sells": 124,
+        "next_day_sells": 113,
+        "reasons": {
+          "rebalance": 66,
+          "take": 29,
+          "stop": 29
+        },
+        "median_age": 1.0,
+        "turnover": 28.5725435049042,
+        "exposure": 0.06778388361207101,
+        "held_at_end": 1,
+        "entry_dates": 68
+      },
+      "all": {
+        "start": 66000.0,
+        "end": 65354.905823431785,
+        "net": -0.009774154190427486,
+        "max_drawdown": -0.09647829984845147,
+        "fees": 17857.31,
+        "buys": 488,
+        "sells": 487,
+        "next_day_sells": 436,
+        "reasons": {
+          "stop": 76,
+          "rebalance": 295,
+          "take": 116
+        },
+        "median_age": 1.0,
+        "turnover": 111.74413963368836,
+        "exposure": 0.0909472687544588,
+        "held_at_end": 1,
+        "entry_dates": 255
+      }
+    },
+    "now/wide_close/base": {
+      "history": {
+        "start": 66000.0,
+        "end": 57086.65666591016,
+        "net": -0.1350506565771188,
+        "max_drawdown": -0.13874598281211514,
+        "fees": 7420.99,
+        "buys": 350,
+        "sells": 350,
+        "next_day_sells": 299,
+        "reasons": {
+          "rebalance": 291,
+          "take": 41,
+          "stop": 18
+        },
+        "median_age": 1.0,
+        "turnover": 78.17854010099865,
+        "exposure": 0.10245492994394306,
+        "held_at_end": 0,
+        "entry_dates": 196
+      },
+      "2024": {
+        "start": 66000.0,
+        "end": 65559.16089930548,
+        "net": -0.006679380313553307,
+        "max_drawdown": -0.032960494133892015,
+        "fees": 3376.61,
+        "buys": 155,
+        "sells": 155,
+        "next_day_sells": 133,
+        "reasons": {
+          "rebalance": 132,
+          "take": 18,
+          "stop": 5
+        },
+        "median_age": 1.0,
+        "turnover": 36.40105713483796,
+        "exposure": 0.09053464062882378,
+        "held_at_end": 0,
+        "entry_dates": 88
+      },
+      "2025": {
+        "start": 65559.16089930548,
+        "end": 57086.65666591016,
+        "net": -0.1292344825219549,
+        "max_drawdown": -0.13459047863292972,
+        "fees": 4044.38,
+        "buys": 195,
+        "sells": 195,
+        "next_day_sells": 166,
+        "reasons": {
+          "rebalance": 159,
+          "take": 23,
+          "stop": 13
+        },
+        "median_age": 1.0,
+        "turnover": 42.05840706231209,
+        "exposure": 0.11427710988198317,
+        "held_at_end": 0,
+        "entry_dates": 108
+      },
+      "2026": {
+        "start": 57086.65666591016,
+        "end": 54087.070033997144,
+        "net": -0.0525444439576761,
+        "max_drawdown": -0.05803905586925728,
+        "fees": 2228.34,
+        "buys": 115,
+        "sells": 113,
+        "next_day_sells": 96,
+        "reasons": {
+          "rebalance": 91,
+          "take": 13,
+          "stop": 9
+        },
+        "median_age": 1.0,
+        "turnover": 25.164958308346687,
+        "exposure": 0.06813923692180478,
+        "held_at_end": 2,
+        "entry_dates": 59
+      },
+      "all": {
+        "start": 66000.0,
+        "end": 54087.070033997144,
+        "net": -0.18049893887883117,
+        "max_drawdown": -0.1885429960059659,
+        "fees": 9649.33,
+        "buys": 465,
+        "sells": 463,
+        "next_day_sells": 395,
+        "reasons": {
+          "rebalance": 382,
+          "take": 54,
+          "stop": 27
+        },
+        "median_age": 1.0,
+        "turnover": 99.94495426706729,
+        "exposure": 0.09130352621429422,
+        "held_at_end": 2,
+        "entry_dates": 255
+      }
+    },
+    "now/wide_close/cost": {
+      "history": {
+        "start": 66000.0,
+        "end": 53052.3015487539,
+        "net": -0.19617724926130453,
+        "max_drawdown": -0.1970812824552206,
+        "fees": 12178.24,
+        "buys": 352,
+        "sells": 351,
+        "next_day_sells": 303,
+        "reasons": {
+          "rebalance": 291,
+          "take": 41,
+          "stop": 19
+        },
+        "median_age": 1.0,
+        "turnover": 74.5945233567993,
+        "exposure": 0.10125749298462286,
+        "held_at_end": 1,
+        "entry_dates": 193
+      },
+      "2024": {
+        "start": 66000.0,
+        "end": 63222.55754479017,
+        "net": -0.042082461442573105,
+        "max_drawdown": -0.05741885980243766,
+        "fees": 5689.62,
+        "buys": 155,
+        "sells": 155,
+        "next_day_sells": 133,
+        "reasons": {
+          "rebalance": 132,
+          "take": 18,
+          "stop": 5
+        },
+        "median_age": 1.0,
+        "turnover": 35.631063296133185,
+        "exposure": 0.09033574069028323,
+        "held_at_end": 0,
+        "entry_dates": 88
+      },
+      "2025": {
+        "start": 63222.55754479017,
+        "end": 53052.3015487539,
+        "net": -0.16086435587220793,
+        "max_drawdown": -0.16293360676734348,
+        "fees": 6488.62,
+        "buys": 197,
+        "sells": 196,
+        "next_day_sells": 170,
+        "reasons": {
+          "rebalance": 159,
+          "take": 23,
+          "stop": 14
+        },
+        "median_age": 1.0,
+        "turnover": 40.67517139245934,
+        "exposure": 0.11208935431357696,
+        "held_at_end": 1,
+        "entry_dates": 105
+      },
+      "2026": {
+        "start": 53052.3015487539,
+        "end": 48967.7715122966,
+        "net": -0.07699062844057225,
+        "max_drawdown": -0.07729969287811422,
+        "fees": 3393.01,
+        "buys": 114,
+        "sells": 113,
+        "next_day_sells": 95,
+        "reasons": {
+          "rebalance": 91,
+          "take": 12,
+          "stop": 10
+        },
+        "median_age": 1.0,
+        "turnover": 24.200572342297235,
+        "exposure": 0.06699780595109299,
+        "held_at_end": 2,
+        "entry_dates": 59
+      },
+      "all": {
+        "start": 66000.0,
+        "end": 48967.7715122966,
+        "net": -0.2580640679955061,
+        "max_drawdown": -0.2588984991056915,
+        "fees": 15571.25,
+        "buys": 466,
+        "sells": 464,
+        "next_day_sells": 398,
+        "reasons": {
+          "rebalance": 382,
+          "take": 53,
+          "stop": 29
+        },
+        "median_age": 1.0,
+        "turnover": 94.04749398643546,
+        "exposure": 0.09012428924848276,
+        "held_at_end": 2,
+        "entry_dates": 252
+      }
+    }
+  },
+  "comparisons": {
+    "now/open/base": {
+      "reference": "now/open/base",
+      "interval": [
+        0.0,
+        0.0
+      ]
+    },
+    "two/open/base": {
+      "reference": "now/open/base",
+      "interval": [
+        -0.27154474751124863,
+        -0.0025997870862779146
+      ]
+    },
+    "wide/open/base": {
+      "reference": "now/open/base",
+      "interval": [
+        -0.2227544004799579,
+        -0.015938656871105253
+      ]
+    },
+    "none/open/base": {
+      "reference": "now/open/base",
+      "interval": [
+        -0.23809266564439688,
+        0.0818882798958099
+      ]
+    },
+    "now/close_limit/base": {
+      "reference": "now/open/base",
+      "interval": [
+        -0.7907420065035057,
+        -0.08480738707011112
+      ]
+    },
+    "now/close_only/base": {
+      "reference": "now/open/base",
+      "interval": [
+        -0.7241549486202465,
+        -0.03587935620863046
+      ]
+    },
+    "now/close_band/base": {
+      "reference": "now/open/base",
+      "interval": [
+        -0.7306547270868864,
+        -0.030407491544553623
+      ]
+    },
+    "now/sell_close/base": {
+      "reference": "now/open/base",
+      "interval": [
+        -0.12101419275700852,
+        0.1428315013098121
+      ]
+    },
+    "now/wide_open/base": {
+      "reference": "now/open/base",
+      "interval": [
+        -0.40403050065824536,
+        0.04653007274273551
+      ]
+    },
+    "now/wide_close/base": {
+      "reference": "now/wide_open/base",
+      "interval": [
+        -0.589182667920439,
+        -0.04163006135864777
+      ]
+    }
+  }
+}

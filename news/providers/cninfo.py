@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """CNINFO (巨潮资讯) announcement provider — fallback + per-stock history.
 
-Per-stock queries use the stock=<code>,<orgId> form where orgId is
-derivable as gs{sse|szse}{code} (probed 2026-09-09). announcementTime is
+Per-stock queries use the stock=<code>,<orgId> form. Look up the actual
+issuer id instead of deriving it from the ticker. announcementTime is
 epoch milliseconds (Asia/Shanghai). Whole-market queries support
 searchkey (company name / keyword).
 """
@@ -18,8 +18,8 @@ from personal_quant.symbols import normalize_symbol
 from ..schema import MARKET_TZ, NewsDocument, hash_text, make_document_id
 from .base import BaseNewsProvider, register
 
-URL = "http://www.cninfo.com.cn/new/hisAnnouncement/query"
-HEADERS = {"Referer": "http://www.cninfo.com.cn/new/disclosure/stock"}
+URL = "https://www.cninfo.com.cn/new/hisAnnouncement/query"
+HEADERS = {"Referer": "https://www.cninfo.com.cn/new/disclosure/stock"}
 PAGE_SIZE = 30
 
 
@@ -29,19 +29,30 @@ class CNINFOProvider(BaseNewsProvider):
     official = False
     exchanges = ("SH", "SZ")
 
+    def organization(self, code):
+        if not hasattr(self, "_orgs"):
+            key = "issuer_directory"
+            entries = self.load_cache(key) if self.use_cache else None
+            if entries is None or code not in entries:
+                data = self.get("https://www.cninfo.com.cn/new/data/szse_stock.json",
+                                headers=HEADERS).json()["stockList"]
+                entries = {str(row["code"]): row["orgId"] for row in data if row.get("orgId")}
+                self.save_cache(key, entries)
+            self._orgs = entries
+        if code not in self._orgs:
+            raise LookupError("巨潮缺少此证券的发行人标识")
+        return self._orgs[code]
+
     def fetch_announcements(self, start: str, end: str,
                             symbol: Optional[str] = None,
                             keyword: str = "") -> List[NewsDocument]:
         column = _column_for(symbol)
         stock_param = ""
-        if symbol is not None:
-            code = symbol.split(".")[0]
-            exchange = symbol.split(".")[1].lower()
-            stock_param = f"{code},gs{exchange}{code}"
         out: List[NewsDocument] = []
         page = 1
+        expected = None
         while True:
-            cache_key = (f"ann_{start}_{end}_{symbol or keyword or 'ALL'}"
+            cache_key = (f"ann_v2_{start}_{end}_{symbol or keyword or 'ALL'}"
                          f"_p{page}")
             if self.use_cache:
                 cached = self.load_cache(cache_key)
@@ -51,6 +62,10 @@ class CNINFOProvider(BaseNewsProvider):
                 anns = cached["anns"]
                 total = cached["total"]
             else:
+                if symbol and not stock_param:
+                    code = symbol.split(".")[0]
+                    stock_param = f"{code},{self.organization(code)}"
+                    column = "szse"  # CNINFO combined mainland stock search
                 data = {"pageNum": str(page), "pageSize": str(PAGE_SIZE),
                         "column": column, "tabName": "fulltext",
                         "plate": "", "stock": stock_param,
@@ -60,9 +75,14 @@ class CNINFOProvider(BaseNewsProvider):
                         "sortName": "", "sortType": "", "isHLtitle": "true"}
                 resp = self.post(URL, data=data, headers=HEADERS)
                 d = resp.json()
-                anns = d.get("announcements") or []
-                total = d.get("totalAnnouncement") or 0
+                anns = d["announcements"] or []
+                total = int(d["totalAnnouncement"])
                 self.save_cache(cache_key, {"anns": anns, "total": total})
+            if expected is None:
+                expected = total
+            if (total != expected or total < 0 or
+                    len(anns) != min(PAGE_SIZE, total - (page-1) * PAGE_SIZE)):
+                raise ValueError("巨潮公告总数变化或返回缺页")
             for a in anns:
                 code = str(a.get("secCode") or "").strip()
                 if not (code and code.isdigit()):
@@ -70,6 +90,8 @@ class CNINFOProvider(BaseNewsProvider):
                 try:
                     sym = normalize_symbol(code)
                 except Exception:
+                    continue
+                if symbol and sym != symbol:
                     continue
                 title = str(a.get("announcementTitle") or "").strip()
                 if not title:

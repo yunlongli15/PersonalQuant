@@ -62,7 +62,8 @@ def read_signals(day, strategy=None):
     return df.sort_values(["prediction", "symbol"], ascending=[False, True])
 
 
-def market(conn, day, cutoff, policy):
+def market_prices(conn, day):
+    """Close and market breadth observable at this signal, without news I/O."""
     days = [r[0] for r in conn.execute(
         "SELECT DISTINCT trade_date FROM trading_calendar WHERE is_open "
         "AND trade_date <= ? ORDER BY 1", [day]).fetchall()]
@@ -86,7 +87,11 @@ def market(conn, day, cutoff, policy):
         panel = adj.loc[:, adj.columns.str.endswith("." + m)]
         if panel.shape[1] >= 500:
             breadth[m] = float((panel.iloc[-1] > panel.mean()).mean())
-    return days, close, breadth, official(conn, cutoff, policy.news_days)
+    return days, close, breadth
+
+
+def market(conn, day, cutoff, policy):
+    return (*market_prices(conn, day), official(conn, cutoff, policy.news_days))
 
 
 def parse_account(account, day, days):
@@ -108,7 +113,10 @@ def parse_account(account, day, days):
     return cash, positions
 
 
-def source_issues(day):
+def source_issues(day, lookback=None):
+    if lookback is None:
+        from .policy import settings
+        lookback = settings()[0].news_days
     state = PROJECT_ROOT / "data/derived/news/update_state.json"
     progress = json.loads(state.read_text("utf-8")).get("coverage_news_documents", {}) if state.exists() else {}
     issues = {}
@@ -119,4 +127,6 @@ def source_issues(day):
                 checked < f"{day}T15:00" or
                 record.get("latest_publication", "") < f"{day}T15:00"):
             issues[exchange] = f"{source} 当日公告覆盖未确认"
+        elif not record.get("since") or record["since"] > str(day - timedelta(days=lookback)):
+            issues[exchange] = f"{source} 近 {lookback} 天公告存在覆盖缺口"
     return issues

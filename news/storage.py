@@ -9,13 +9,14 @@ once). Derived events/factors never mix with canonical documents.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import List, Optional
 
 import pandas as pd
 
 from personal_quant import PROJECT_ROOT, db
 
-from .schema import NewsDocument, NewsEvent
+from .schema import NewsDocument, NewsEvent, hash_text, make_document_id
 
 DERIVED_NEWS = PROJECT_ROOT / "data" / "derived" / "news"
 EVENTS_SNAPSHOT = DERIVED_NEWS / "news_events.parquet"
@@ -154,6 +155,24 @@ def ensure_tables(extra_table: Optional[str] = None,
     """)
 
 
+def _issuer_ids(conn, docs, table):
+    """Preserve all existing links, including when a later batch adds a namesake."""
+    keys = {d.document_id for d in docs if d.symbol}
+    if not keys:
+        return docs
+    owners = dict(conn.execute(
+        f"SELECT document_id, symbol FROM {table} WHERE document_id IN (SELECT unnest(?::VARCHAR[]))",
+        [sorted(keys)]).fetchall())
+    result = []
+    for doc in docs:
+        owner = owners.setdefault(doc.document_id, doc.symbol)
+        if doc.symbol and owner != doc.symbol:
+            key = make_document_id(doc.source, hash_text(doc.document_id, doc.symbol))
+            doc = replace(doc, document_id=key)
+        result.append(doc)
+    return result
+
+
 def upsert_documents(docs: List[NewsDocument], table: str = "news_documents",
                      bulk: bool = False) -> dict:
     """Insert documents; duplicates bump source_count. Returns stats.
@@ -164,7 +183,9 @@ def upsert_documents(docs: List[NewsDocument], table: str = "news_documents",
     """
     ensure_tables(extra_table=table if table != "news_documents" else None)
     conn = db.connect()
+    docs = _issuer_ids(conn, docs, table)
     if bulk:
+        docs = list({d.document_id: d for d in docs}.values())
         return _bulk_upsert(conn, docs, table)
 
     inserted = 0

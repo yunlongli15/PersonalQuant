@@ -69,7 +69,7 @@ def test_business_code_never_imports_requests_directly():
     offenders = []
     for f in src.glob("*.py"):
         text = f.read_text(encoding="utf-8")
-        if "requests.get" in text or "requests.post" in text:
+        if any(call in text for call in ("requests.get", "requests.post", "requests.Session")):
             offenders.append(f.name)
     assert offenders == ["base.py"], \
         f"direct requests calls outside base: {offenders}"

@@ -125,7 +125,7 @@ def build(*, online=False, capital=None, top_k=None):
     path = ROOT / "press" / f"{day}.json"
     if online and not config.is_offline():
         symbols = list(dict.fromkeys([*positions, *pool]))
-        media = fetch_press(symbols, clock=snapshot.now_cn)
+        media = fetch_press(symbols, clock=snapshot.now_cn, names=df.set_index("symbol").name.to_dict())
         write(path, media)
     else:
         media = read(path, {})
@@ -190,7 +190,8 @@ def current():
 def refresh_media(plan):
     """Refresh headlines without selecting replacements or changing the band."""
     symbols = [r["symbol"] for r in plan["rows"]]
-    latest = fetch_press(symbols, clock=snapshot.now_cn)
+    latest = fetch_press(symbols, clock=snapshot.now_cn,
+                         names={r["symbol"]:r.get("name") for r in plan["rows"]})
     write(ROOT / "overnight" / f"{plan['as_of']}.json", latest)
     audit(plan["as_of"], "overnight", latest)
     return {s: media_issue(latest, s, plan) or "未命中风险标题" for s in symbols}
@@ -198,7 +199,7 @@ def refresh_media(plan):
 
 def media_issue(latest, symbol, plan):
     item = latest.get(symbol, {})
-    issue = media_coverage(item, snapshot.now_cn(), plan["policy"]["news_days"])
+    issue = media_coverage(item, snapshot.now_cn(), plan["policy"]["news_days"], symbol)
     if issue:
         return issue
     hits = evidence(item["items"], snapshot.now_cn(), plan["policy"]["news_days"])

@@ -47,6 +47,7 @@ class SSEProvider(BaseNewsProvider):
         """Whole-market bulletins per day window; filtered locally."""
         out: List[NewsDocument] = []
         page = 1
+        expected, seen_pages = None, set()
         while True:
             # cache key includes the page size: the old broken-pagination
             # caches (pageSize=100) are never reused
@@ -83,10 +84,20 @@ class SSEProvider(BaseNewsProvider):
                 }
                 resp = self.get(URL, params=params, headers=HEADERS)
                 d = resp.json()
-                ph = (d.get("pageHelp") or {})
-                rows = ph.get("data") or []
-                total = ph.get("total") or 0
+                ph = d["pageHelp"]
+                rows = ph["data"] or []
+                total = int(ph["total"])
                 self.save_cache(cache_key, {"rows": rows, "total": total})
+            if expected is None:
+                expected = total
+            if (total != expected or total < 0 or
+                    len(rows) != min(PAGE_SIZE, total - (page-1) * PAGE_SIZE)):
+                raise ValueError("上交所公告总数变化或返回缺页")
+            signature = tuple((r.get("SECURITY_CODE"), r.get("URL"), r.get("TITLE"),
+                               r.get("ADDDATE")) for r in rows)
+            if signature in seen_pages:
+                raise ValueError("上交所公告返回重复页")
+            seen_pages.add(signature)
             for row in rows:
                 code = str(row.get("SECURITY_CODE") or "").zfill(6)
                 if not code.isdigit():
@@ -112,7 +123,7 @@ class SSEProvider(BaseNewsProvider):
                     title=title, published_at=pub, time_known=time_known,
                     raw_hash=rh, document_type="announcement",
                 ))
-            if not rows or len(rows) < PAGE_SIZE:
+            if page * PAGE_SIZE >= total:
                 break
             page += 1
         return out
